@@ -92,11 +92,5 @@
   },
   "chrome_url_overrides": {
     "newtab": "newtab.html"
-  },
-  "web_accessible_resources": [
-    {
-      "resources": ["details.html", "new_releases.html", "newtab.html", "vazirmatn.woff2"],
-      "matches": ["<all_urls>"]
-    }
-  ]
+  }
 }

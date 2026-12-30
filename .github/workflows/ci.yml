@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Validate manifest.json
+        run: |
+          node -e "const m = JSON.parse(require('fs').readFileSync('manifest.json','utf8')); if (m.manifest_version !== 3) process.exit(1); console.log('manifest v' + m.version + ' OK');"
+      - name: Check JS syntax
+        run: |
+          for f in *.js lib/*.js; do
+            if [ -f "$f" ]; then
+              node --check "$f"
+            fi
+          done
