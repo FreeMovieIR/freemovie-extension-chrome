@@ -1,19 +1,72 @@
 <!DOCTYPE html>
-<html lang="fa">
+<html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <title>لینک‌های دانلود</title>
-  <style>
-    body { font-family: Arial, sans-serif; width: 300px; padding: 10px; direction: rtl; }
-    h3 { font-size: 16px; margin-bottom: 10px; }
-    a { display: block; margin: 5px 0; color: #1a73e8; text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    .error { color: red; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FreeMovie</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
-<body>
-  <h3 id="title">در حال بارگذاری...</h3>
-  <div id="links"></div>
+<body class="popup-body">
+  <div id="language-selection" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h2>🎯 انتخاب زبان / Language</h2>
+      <select id="language">
+        <option value="fa">فارسی</option>
+        <option value="en">English</option>
+      </select>
+      <button id="saveLanguage" class="btn btn-primary btn-block" type="button">ذخیره / Save</button>
+    </div>
+  </div>
+
+  <header class="brand-row">
+    <a href="https://freemovieir.github.io" target="_blank" rel="noopener noreferrer" class="brand">
+      <img src="icon48.png" alt="FreeMovie">
+      <span id="brandName">فیری مووی</span>
+    </a>
+    <select id="langSwitch" class="lang-select" aria-label="Language">
+      <option value="fa">فارسی</option>
+      <option value="en">EN</option>
+    </select>
+  </header>
+
+  <div id="tabBanner" class="tab-banner hidden">
+    <span id="tabTitleText" class="tab-banner-title"></span>
+    <button id="extractBtn" class="btn btn-accent btn-sm" type="button">جستجو</button>
+  </div>
+
+  <form id="searchForm" class="search-bar">
+    <input id="searchInput" class="search-input" type="text" placeholder="نام فیلم یا سریال را جستجو کنید...">
+    <button id="searchBtn" class="btn btn-primary btn-sm" type="submit">جستجو</button>
+  </form>
+
+  <div id="resultsSection" class="hidden">
+    <div class="section-title">
+      <span id="resultsHeading">نتایج جستجو</span>
+      <button id="clearSearchBtn" class="btn btn-secondary btn-sm" type="button">بازگشت</button>
+    </div>
+    <div id="searchResults" class="grid-popup"></div>
+  </div>
+
+  <div id="latestSection">
+    <div class="section-title">
+      <span id="latestHeading">جدیدترین فیلم‌ها</span>
+    </div>
+    <div id="movies" class="grid-popup">
+      <p class="muted" style="grid-column: 1 / -1; text-align: center;">در حال بارگذاری...</p>
+    </div>
+  </div>
+
+  <div class="actions-row" style="margin-top: 12px;">
+    <button id="viewAllButton" class="btn btn-primary btn-block" type="button">مشاهده همه تازه‌ها</button>
+  </div>
+
+  <footer class="footer">
+    <a href="https://freemovieir.github.io" target="_blank" rel="noopener noreferrer">
+      🌐 freemovieir.github.io
+    </a>
+  </footer>
+
+  <script src="lib/freemovie-api.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

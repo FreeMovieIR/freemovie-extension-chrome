@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FreeMovie — تب جدید</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <header class="newtab-header">
+      <div class="brand" style="justify-content: center; font-size: 1.8rem;">
+        <img src="icon48.png" alt="FreeMovie" style="width: 34px; height: 34px;">
+        <span id="brandTitle">فیری مووی</span>
+      </div>
+      <div id="clock" class="clock" dir="ltr">00:00:00</div>
+    </header>
+
+    <div class="newtab-search">
+      <form id="searchForm" class="search-bar">
+        <input id="searchInput" class="search-input" type="text" placeholder="جستجوی فیلم/سریال یا جستجو در گوگل...">
+        <button id="fmSearchBtn" class="btn btn-accent" type="submit">فیری مووی</button>
+        <button id="googleSearchBtn" class="btn btn-secondary" type="button">Google</button>
+      </form>
+    </div>
+
+    <div id="searchSection" class="hidden">
+      <div class="section-title-lg" style="display: flex; justify-content: space-between; align-items: center;">
+        <span id="searchHeading">نتایج جستجو</span>
+        <button id="clearSearchBtn" class="btn btn-secondary btn-sm" type="button">پاک کردن</button>
+      </div>
+      <div id="search-results" class="grid-releases"></div>
+    </div>
+
+    <main>
+      <section>
+        <h2 id="moviesHeading" class="section-title-lg">جدیدترین فیلم‌ها</h2>
+        <div id="latest-movies" class="grid-releases"></div>
+      </section>
+
+      <section>
+        <h2 id="tvHeading" class="section-title-lg">جدیدترین سریال‌ها</h2>
+        <div id="latest-tv" class="grid-releases"></div>
+      </section>
+
+      <section>
+        <h2 id="animHeading" class="section-title-lg">جدیدترین انیمیشن‌ها</h2>
+        <div id="latest-animations" class="grid-releases"></div>
+      </section>
+    </main>
+
+    <footer class="footer" style="margin: 30px 0 10px;">
+      <a href="https://freemovieir.github.io" target="_blank" rel="noopener noreferrer">
+        🌐 freemovieir.github.io
+      </a>
+    </footer>
+  </div>
+
+  <script src="lib/freemovie-api.js"></script>
+  <script src="newtab.js"></script>
+</body>
+</html>

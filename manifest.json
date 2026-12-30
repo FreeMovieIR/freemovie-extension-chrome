@@ -1,23 +1,23 @@
 {
   "manifest_version": 3,
-  "name": "Freemovie Download Link Generator",
-  "version": "1.0",
-  "description": "Extracts movie/series title from any page and provides Freemovie download links.",
+  "name": "FreeMovie — Download Links & Discovery",
+  "version": "2.0.0",
+  "description": "Extract movie/series titles from any tab, browse latest releases, and fetch direct download links powered by freemovieir.github.io.",
   "permissions": ["activeTab", "storage", "scripting"],
   "host_permissions": [
+    "https://freemovieir.github.io/*",
+    "https://odd-disk-9903.armin-apple816467.workers.dev/*",
+    "https://winappserver.com/*",
     "https://api.themoviedb.org/*",
-    "https://www.omdbapi.com/*",
-    "https://*.saymyname.website/*"
+    "https://zxcode.ir/*",
+    "https://image.tmdb.org/*",
+    "https://wsrv.nl/*",
+    "https://*.saymyname.website/*",
+    "https://www.google.com/*"
   ],
   "background": {
     "service_worker": "background.js"
   },
-  "content_scripts": [
-    {
-      "matches": ["<all_urls>"],
-      "js": ["content.js"]
-    }
-  ],
   "action": {
     "default_popup": "popup.html",
     "default_icon": {
@@ -30,5 +30,14 @@
     "16": "icon16.png",
     "48": "icon48.png",
     "128": "icon128.png"
-  }
+  },
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["details.html", "new_releases.html", "newtab.html", "vazirmatn.woff2"],
+      "matches": ["<all_urls>"]
+    }
+  ]
 }

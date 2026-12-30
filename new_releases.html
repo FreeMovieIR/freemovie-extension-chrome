@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FreeMovie — تازه‌های سینما و سریال</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <header class="brand-row">
+      <a href="https://freemovieir.github.io" target="_blank" rel="noopener noreferrer" class="brand">
+        <img src="icon48.png" alt="FreeMovie">
+        <span id="pageTitle">تازه‌های فیری مووی</span>
+      </a>
+      <button id="backButton" class="btn btn-secondary btn-sm" type="button">بستن</button>
+    </header>
+
+    <section>
+      <h2 id="moviesHeading" class="section-title-lg">فیلم‌های جدید</h2>
+      <div id="new-movies" class="grid-releases"></div>
+    </section>
+
+    <section>
+      <h2 id="tvHeading" class="section-title-lg">سریال‌های جدید</h2>
+      <div id="new-tv" class="grid-releases"></div>
+    </section>
+
+    <section>
+      <h2 id="animHeading" class="section-title-lg">انیمیشن‌های جدید</h2>
+      <div id="new-animations" class="grid-releases"></div>
+    </section>
+  </div>
+
+  <script src="lib/freemovie-api.js"></script>
+  <script src="new_releases.js"></script>
+</body>
+</html>
