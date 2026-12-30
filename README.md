@@ -1,34 +1,152 @@
-# FreeMovie Chrome Extension
+<div align="center">
 
-افزونه رسمی مرورگر کروم **فیری مووی (FreeMovie)** — نسخه ادغام‌شده از `freemovie-extension-chrome` و `freemovie-extension` با دریافت مستقیم لینک‌های دانلود از [freemovieir.github.io](https://freemovieir.github.io).
+<img src="icon128.png" alt="FreeMovie Logo" width="96" height="96" />
 
-## امکانات
+# 🎬 FreeMovie Chrome Extension
 
-- **دریافت لینک‌های دانلود از `freemovieir.github.io`**:
-  - همگام‌سازی خودکار تنظیمات پروکسی و API از `https://freemovieir.github.io/js/config.js`
-  - دریافت لینک‌های مستقیم فیلم و سریال (با نمایش کیفیت و حجم فایل) همانند `js/direct-links.js`
-  - سرورهای کمکی الماس مووی (`berlin/tokyo/nairobi.saymyname.website` برای فیلم‌ها و `subtitle.saymyname.website/DL/filmgir/` برای سریال‌ها)
-  - لینک مستقیم دریافت زیرنویس (`subtitlestar.com`) و باز کردن صفحه اصلی دانلود در `freemovieir.github.io`
-  - دکمه گزارش خرابی لینک مستقیم به گیت‌هاب `FreeMovieIR/freemovieir.github.io`
-- **استخراج عنوان از تب فعال**: در پاپ‌آپ با یک کلیک عنوان صفحه فعلی (مثل IMDb) تمیز و جستجو می‌شود.
-- **پاپ‌آپ جستجو و تازه‌ها**: جستجوی فیلم و سریال + نمایش جدیدترین فیلم‌ها.
-- **صفحه تازه‌ها (`new_releases.html`)**: فیلم‌ها، سریال‌ها و انیمیشن‌های جدید.
-- **صفحه تب جدید (`newtab.html`)**: ساعت، جستجوی مستقیم در فیری مووی یا گوگل و گرید تازه‌ها.
-- **دوزبانه (فارسی / انگلیسی)** با فونت محلی `Vazirmatn` و بدون وابستگی به CDN خارجی (سازگار کامل با CSP در Manifest V3).
+**افزونه رسمی مرورگر کروم فیری مووی — کشف سریع تازه‌های سینما و سریال + دریافت مستقیم لینک‌های دانلود از [freemovieir.github.io](https://freemovieir.github.io)**
 
-## نصب دستی (Developer Mode)
+![Manifest V3](https://img.shields.io/badge/Manifest-V3-3b82f6?style=for-the-badge)
+![Version](https://img.shields.io/badge/Version-2.0.0-facc15?style=for-the-badge&labelColor=111827)
+![Language](https://img.shields.io/badge/Language-فارسی%20%7C%20English-22c55e?style=for-the-badge)
+![No External CDN](https://img.shields.io/badge/Zero%20External%20CDN-CSP%20Safe-6366f1?style=for-the-badge)
 
-1. در کروم به آدرس `chrome://extensions/` بروید.
-2. گزینه **Developer mode** را فعال کنید.
-3. روی **Load unpacked** کلیک کرده و پوشه این ریپو را انتخاب کنید.
+[امکانات](#-امکانات-کلیدی) • [نحوه کارکرد](#-اکستنشن-چطور-کار-میکند) • [نصب](#-نحوه-نصب-در-کروم) • [ساختار پروژه](#-ساختار-فایلها) • [مجوزها و حریم خصوصی](#-مجوزها-و-حریم-خصوصی)
 
-## ساختار فایل‌ها
+</div>
 
-- `manifest.json` — پیکربندی Manifest V3
-- `lib/freemovie-api.js` — کلاینت مشترک TMDb، همگام‌سازی کانفیگ و موتور لینک‌های دانلود `freemovieir.github.io`
-- `background.js` — Service Worker
-- `popup.html` / `popup.js` — پاپ‌آپ اصلی (جستجو، استخراج عنوان تب و تازه‌ها)
-- `details.html` / `details.js` — صفحه جزئیات و لینک‌های دانلود
-- `new_releases.html` / `new_releases.js` — صفحه تازه‌های سینما، سریال و انیمیشن
-- `newtab.html` / `newtab.js` — صفحه تب جدید
-- `styles.css` & `vazirmatn.woff2` — استایل و فونت محلی
+---
+
+## معرفی
+
+**FreeMovie Chrome Extension (v2.0.0)** نسخه یکپارچه و بازطراحی‌شده دو پروژه قبلی (`freemovie-extension-chrome` و `freemovie-extension`) است که تمام قابلیت‌های کشف محتوا، جستجو و دریافت لینک دانلود را در یک افزونه سبک، سریع و سازگار با **Manifest V3** جمع می‌کند.
+
+تمام لینک‌های دانلود این افزونه مستقیماً از منطق و سرویس پروژه اصلی **[FreeMovieIR/freemovieir.github.io](https://github.com/FreeMovieIR/freemovieir.github.io)** تأمین می‌شوند و تنظیمات پروکسی/API نیز به‌صورت خودکار با سایت اصلی همگام‌سازی می‌شود.
+
+---
+
+## ✨ امکانات کلیدی
+
+- **🔗 دریافت مستقیم لینک‌های دانلود از `freemovieir.github.io`**
+  - همگام‌سازی خودکار `proxyBaseUrl` و `tmdbApiKey` از `https://freemovieir.github.io/js/config.js` (با کش محلی ۶ ساعته).
+  - دریافت لینک‌های مستقیم فیلم و سریال (با نمایش **کیفیت** مثل `1080p` / `720p` و **حجم فایل**) دقیقاً مشابه موتور `js/direct-links.js` سایت.
+  - پشتیبانی از سرورهای کمکی **الماس مووی**:
+    - فیلم‌ها: `berlin`، `tokyo` و `nairobi` روی `saymyname.website`
+    - سریال‌ها: لینک فصل‌بندی‌شده و کیفیت‌های `Q1` تا `Q4` روی `subtitle.saymyname.website/DL/filmgir/`
+  - لینک مستقیم دریافت **زیرنویس** از `subtitlestar.com`.
+  - دکمه باز کردن مستقیم صفحه دانلود اثر در `freemovieir.github.io/movie/?id=...` یا `/series/?id=...`.
+  - دکمه **گزارش خرابی لینک** که مستقیماً یک Issue آماده در ریپوی `FreeMovieIR/freemovieir.github.io` باز می‌کند.
+
+- **⚡ تشخیص و استخراج عنوان از تب فعال**
+  - در پاپ‌آپ افزونه، عنوان صفحه فعلی (مثل صفحات **IMDb**، **Rotten Tomatoes**، **Letterboxd**، **TMDb** و سایت‌های معرفی فیلم) به‌صورت خودکار تمیز می‌شود و با یک کلیک دکمه **«یافتن لینک»** جستجو انجام می‌شود.
+  - بدون تزریق اسکریپت مزاحم به همه صفحات (`<all_urls>`).
+
+- **🔍 جستجوی سریع و صفحه جزئیات کامل (`details.html`)**
+  - جستجوی هم‌زمان فیلم و سریال از طریق TMDb (با fallback خودکار به پروکسی کلادفلر سایت و آینه `zxcode.ir`).
+  - نمایش پوستر، سال انتشار، امتیاز IMDb/TMDb، ژانرها، خلاصه داستان، لینک‌های مستقیم، سرورهای کمکی و زیرنویس در یک صفحه تمیز و واکنش‌گرا.
+
+- **🍿 صفحه تازه‌های سینما و سریال (`new_releases.html`)**
+  - دسته‌بندی‌شده در سه بخش: **فیلم‌های جدید**، **سریال‌های جدید** و **انیمیشن‌های جدید**.
+
+- **🖥️ صفحه تب جدید اختصاصی (`newtab.html`)**
+  - ساعت دیجیتال، نوار جستجوی دوحالته (جستجو در **فیری مووی** یا **Google**) و گرید تازه‌های سینما و سریال.
+
+- **🌍 دوزبانه و بدون وابستگی خارجی**
+  - پشتیبانی کامل از **فارسی (RTL)** و **انگلیسی (LTR)** با انتخابگر زبان داخل پاپ‌آپ.
+  - استفاده از فونت محلی `vazirmatn.woff2` و استایل داخلی `styles.css` (بدون هیچ CDN خارجی، سازگار کامل با CSP و قابل استفاده حتی با اینترنت محدود).
+
+---
+
+## 🧠 اکستنشن چطور کار می‌کند؟
+
+```mermaid
+flowchart LR
+    A["تب فعال یا جستجوی کاربر"] --> B["popup.js / newtab.js"]
+    B --> C["lib/freemovie-api.js"]
+    C --> D["همگام‌سازی config.js از freemovieir.github.io"]
+    C --> E["جستجو و جزئیات از TMDb (با پروکسی/آینه)"]
+    E --> F["details.html?id=...&type=..."]
+    F --> G["DirectLinks (از طریق پروکسی سایت)"]
+    F --> H["سرورهای کمکی الماس مووی"]
+    F --> I["زیرنویس (SubtitleStar)"]
+    F --> J["صفحه رسمی در freemovieir.github.io"]
+```
+
+1. وقتی روی آیکون افزونه کلیک می‌کنید، `popup.js` عنوان تب فعال را پاک‌سازی کرده و در صورت نیاز با یک کلیک در TMDb جستجو می‌کند.
+2. همچنین می‌توانید نام هر فیلم یا سریالی را دستی جستجو کنید یا از بخش **تازه‌ها** / **تب جدید** عنوان موردنظر را انتخاب کنید.
+3. با کلیک روی هر کارت، صفحه `details.html` باز شده و اطلاعات کامل (شامل `imdb_id`، سال انتشار، تعداد فصل‌ها و عنوان اصلی) دریافت می‌شود.
+4. سپس ماژول `lib/freemovie-api.js` به‌طور خودکار:
+   - تنظیمات روز را از `freemovieir.github.io/js/config.js` بررسی می‌کند (کش ۶ ساعته).
+   - لینک‌های مستقیم را مطابق `js/direct-links.js` از طریق پروکسی کلادفلر سایت واکشی می‌کند (و در صورت خطا مستقیماً تلاش می‌کند).
+   - سرورهای کمکی الماس مووی، لینک زیرنویس و لینک صفحه اصلی سایت را تولید و نمایش می‌دهد.
+
+---
+
+## 🚀 نحوه نصب در کروم
+
+این افزونه در حال حاضر به‌صورت دستی (**Developer Mode**) روی مرورگرهای مبتنی بر Chromium (Chrome، Brave، Edge، Arc و ...) نصب می‌شود:
+
+1. ریپو را دانلود یا کلون کنید:
+   ```bash
+   git clone https://github.com/FreeMovieIR/freemovie-extension-chrome.git
+   ```
+2. در مرورگر به آدرس `chrome://extensions/` بروید.
+3. گزینه **Developer mode** (بالا سمت راست) را فعال کنید.
+4. روی **Load unpacked** کلیک کنید و پوشه `freemovie-extension-chrome` را انتخاب کنید.
+5. آیکون **FreeMovie** به نوار ابزار مرورگر اضافه می‌شود. در اولین اجرا زبان دلخواه (**فارسی** یا **English**) را انتخاب کنید.
+
+---
+
+## 📁 ساختار فایل‌ها
+
+```text
+freemovie-extension-chrome/
+├── manifest.json           # پیکربندی Manifest V3
+├── background.js           # Service Worker (باز کردن صفحات و همگام‌سازی اولیه)
+├── lib/
+│   └── freemovie-api.js    # هسته API: TMDb، همگام‌سازی config.js، DirectLinks و سرورهای کمکی
+├── popup.html / popup.js   # پاپ‌آپ اصلی (تشخیص تب فعال، جستجو، تازه‌ها و تغییر زبان)
+├── details.html / details.js # صفحه جزئیات و نمایش تمام لینک‌های دانلود و زیرنویس
+├── new_releases.html / .js # صفحه تازه‌های فیلم، سریال و انیمیشن
+├── newtab.html / newtab.js # صفحه تب جدید اختصاصی با ساعت و جستجوی دوگانه
+├── styles.css              # استایل یکپارچه و تیره (بدون وابستگی به CDN خارجی)
+├── vazirmatn.woff2         # فونت محلی فارسی
+├── icon16.png / 48 / 128   # آیکون‌های افزونه
+├── .gitignore
+└── README.md
+```
+
+---
+
+## 🔐 مجوزها و حریم خصوصی
+
+| مجوز | دلیل استفاده |
+| :--- | :--- |
+| `activeTab` | خواندن عنوان تب فعال فقط وقتی کاربر پاپ‌آپ افزونه را باز می‌کند |
+| `storage` | ذخیره زبان انتخاب‌شده (`userLang`) و کش موقت تنظیمات `config.js` |
+| `scripting` | رزروشده برای سازگاری با اکشن‌های سمت تب فعال در MV3 |
+
+- افزونه **هیچ اطلاعات شخصی، تاریخچه مرور یا کوکی** جمع‌آوری یا ارسال نمی‌کند.
+- هیچ اسکریپتی به‌صورت خودکار روی همه وب‌سایت‌ها تزریق نمی‌شود.
+- خروجی تمام عنوان‌ها و داده‌های API پیش از نمایش با `escapeHtml` ایمن‌سازی می‌شوند (مقاوم در برابر XSS).
+
+---
+
+## 🛠 عیب‌یابی سریع
+
+- **لینک مستقیم باز نمی‌شود؟** لینک‌های مستقیم زمان‌دار هستند؛ صفحه `details.html` را Refresh کنید یا از سرورهای کمکی الماس مووی استفاده کنید.
+- **نتیجه جستجو نمایش داده نمی‌شود؟** افزونه به‌صورت خودکار بین `api.themoviedb.org`، پروکسی کلادفلر `freemovieir.github.io` و آینه `zxcode.ir` جابه‌جا می‌شود؛ وضعیت اینترنت را بررسی کنید.
+- **گزارش لینک خراب یا باگ:** از دکمه `!` کنار هر لینک استفاده کنید یا در [Issues ریپوی اصلی](https://github.com/FreeMovieIR/freemovieir.github.io/issues) گزارش ثبت کنید.
+
+---
+
+## 📄 پروژه‌های مرتبط
+
+- وب‌سایت و منبع لینک‌های دانلود: [FreeMovieIR/freemovieir.github.io](https://github.com/FreeMovieIR/freemovieir.github.io)
+- گزارش لینک خراب: [Issues](https://github.com/FreeMovieIR/freemovieir.github.io/issues)
+
+<div align="center">
+
+ساخته‌شده با ❤️ برای کاربران فارسی‌زبان **فیری مووی (FreeMovie)**
+
+</div>
