@@ -177,16 +177,45 @@
     linksLoaded = false;
   }
 
+  function ensureFontLoaded() {
+    const styleId = 'freemovie-ext-font';
+    if (document.getElementById(styleId)) return;
+    const fontUrl = chrome.runtime.getURL('vazirmatn.woff2');
+    const style = document.createElement('style');
+    style.id = styleId;
+    style.textContent = `
+      @font-face {
+        font-family: "Vazirmatn";
+        src: url("${fontUrl}") format("woff2");
+        font-weight: 100 900;
+        font-style: normal;
+        font-display: swap;
+      }
+    `;
+    (document.head || document.documentElement).appendChild(style);
+  }
+
   function getWidgetStyles() {
+    const fontUrl = chrome.runtime.getURL('vazirmatn.woff2');
     return `
+      @font-face {
+        font-family: "Vazirmatn";
+        src: url("${fontUrl}") format("woff2");
+        font-weight: 100 900;
+        font-style: normal;
+        font-display: swap;
+      }
       :host {
         all: initial;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+        font-family: "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
         direction: rtl;
         z-index: 2147483647;
         position: fixed;
         bottom: 20px;
         left: 20px;
+      }
+      button {
+        font-family: inherit;
       }
       .fm-fab {
         display: inline-flex;
@@ -529,11 +558,12 @@
     shadowRoot = host.attachShadow({ mode: 'open' });
 
     const label = detected.originalTitle || detected.title || 'دانلود';
+    ensureFontLoaded();
     shadowRoot.innerHTML = `
       <style>${getWidgetStyles()}</style>
       <div class="fm-panel" id="fmPanel">
         <div class="fm-header">
-          <span class="fm-brand">🎬 FreeMovie</span>
+          <span class="fm-brand">🎬 فیری مووی</span>
           <button class="fm-close" id="fmClose" type="button" title="بستن">×</button>
         </div>
         <div id="fmContent">
@@ -542,7 +572,7 @@
       </div>
       <button class="fm-fab" id="fmFab" type="button" title="دریافت لینک دانلود از فیری مووی">
         <span class="fm-dot"></span>
-        <span>لینک دانلود FreeMovie</span>
+        <span>لینک دانلود در فیری مووی</span>
       </button>
     `;
 
