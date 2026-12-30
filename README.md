@@ -7,7 +7,7 @@
 **افزونه رسمی مرورگر کروم فیری مووی — کشف سریع تازه‌های سینما و سریال + دریافت مستقیم لینک‌های دانلود از [freemovieir.github.io](https://freemovieir.github.io)**
 
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-3b82f6?style=for-the-badge)
-![Version](https://img.shields.io/badge/Version-2.0.0-facc15?style=for-the-badge&labelColor=111827)
+![Version](https://img.shields.io/badge/Version-2.1.0-facc15?style=for-the-badge&labelColor=111827)
 ![Language](https://img.shields.io/badge/Language-فارسی%20%7C%20English-22c55e?style=for-the-badge)
 ![No External CDN](https://img.shields.io/badge/Zero%20External%20CDN-CSP%20Safe-6366f1?style=for-the-badge)
 
@@ -19,7 +19,7 @@
 
 ## معرفی
 
-**FreeMovie Chrome Extension (v2.0.0)** نسخه یکپارچه و بازطراحی‌شده دو پروژه قبلی (`freemovie-extension-chrome` و `freemovie-extension`) است که تمام قابلیت‌های کشف محتوا، جستجو و دریافت لینک دانلود را در یک افزونه سبک، سریع و سازگار با **Manifest V3** جمع می‌کند.
+**FreeMovie Chrome Extension (v2.1.0)** نسخه یکپارچه و بازطراحی‌شده دو پروژه قبلی (`freemovie-extension-chrome` و `freemovie-extension`) است که تمام قابلیت‌های کشف محتوا، جستجو و دریافت لینک دانلود را در یک افزونه سبک، سریع و سازگار با **Manifest V3** جمع می‌کند.
 
 تمام لینک‌های دانلود این افزونه مستقیماً از منطق و سرویس پروژه اصلی **[FreeMovieIR/freemovieir.github.io](https://github.com/FreeMovieIR/freemovieir.github.io)** تأمین می‌شوند و تنظیمات پروکسی/API نیز به‌صورت خودکار با سایت اصلی همگام‌سازی می‌شود.
 
@@ -37,9 +37,13 @@
   - دکمه باز کردن مستقیم صفحه دانلود اثر در `freemovieir.github.io/movie/?id=...` یا `/series/?id=...`.
   - دکمه **گزارش خرابی لینک** که مستقیماً یک Issue آماده در ریپوی `FreeMovieIR/freemovieir.github.io` باز می‌کند.
 
+- **🎯 تشخیص خودکار فیلم و سریال در سایت‌های پشتیبانی‌شده + دکمه شناور داخل صفحه (`content-sites.js`)**
+  - روی سایت‌های زیر به‌صورت خودکار فیلم یا سریال را (از طریق **IMDb ID**، **JSON-LD Schema.org**، `h1`، متاتگ‌های Open Graph و slug آدرس) تشخیص می‌دهد و یک دکمه شناور و ایزوله (با **Shadow DOM**) برای نمایش لینک‌های دانلود رایگان `freemovieir.github.io` در گوشه صفحه نشان می‌دهد:
+    - `zarfilm.com` • `zhomis.info` • `digimoviez.com` • `filmo.ir` • `filmparsi.ir` • `moviesho.com` • `movielandz.com` • `uptvs.com`
+  - در صفحه پاپ‌آپ افزونه هم دقیقاً همین اطلاعات تشخیص‌داده‌شده استفاده می‌شود.
+
 - **⚡ تشخیص و استخراج عنوان از تب فعال**
-  - در پاپ‌آپ افزونه، عنوان صفحه فعلی (مثل صفحات **IMDb**، **Rotten Tomatoes**، **Letterboxd**، **TMDb** و سایت‌های معرفی فیلم) به‌صورت خودکار تمیز می‌شود و با یک کلیک دکمه **«یافتن لینک»** جستجو انجام می‌شود.
-  - بدون تزریق اسکریپت مزاحم به همه صفحات (`<all_urls>`).
+  - در سایر سایت‌ها (مثل IMDb، Rotten Tomatoes و Letterboxd)، عنوان صفحه در پاپ‌آپ به‌صورت خودکار تمیز می‌شود و با یک کلیک دکمه **«یافتن لینک»** جستجو انجام می‌شود.
 
 - **🔍 جستجوی سریع و صفحه جزئیات کامل (`details.html`)**
   - جستجوی هم‌زمان فیلم و سریال از طریق TMDb (با fallback خودکار به پروکسی کلادفلر سایت و آینه `zxcode.ir`).
@@ -102,7 +106,8 @@ flowchart LR
 ```text
 freemovie-extension-chrome/
 ├── manifest.json           # پیکربندی Manifest V3
-├── background.js           # Service Worker (باز کردن صفحات و همگام‌سازی اولیه)
+├── background.js           # Service Worker (باز کردن صفحات و حل‌کننده لینک‌های دانلود)
+├── content-sites.js        # تشخیص فیلم/سریال و ویجت شناور Shadow DOM در ۸ سایت پشتیبانی‌شده
 ├── lib/
 │   └── freemovie-api.js    # هسته API: TMDb، همگام‌سازی config.js، DirectLinks و سرورهای کمکی
 ├── popup.html / popup.js   # پاپ‌آپ اصلی (تشخیص تب فعال، جستجو، تازه‌ها و تغییر زبان)

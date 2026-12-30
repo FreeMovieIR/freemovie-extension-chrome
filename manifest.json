@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "FreeMovie — Download Links & Discovery",
-  "version": "2.0.0",
-  "description": "Extract movie/series titles from any tab, browse latest releases, and fetch direct download links powered by freemovieir.github.io.",
+  "version": "2.1.0",
+  "description": "Detect movies/series on Iranian & international sites, browse latest releases, and fetch direct download links powered by freemovieir.github.io.",
   "permissions": ["activeTab", "storage", "scripting"],
   "host_permissions": [
     "https://freemovieir.github.io/*",
@@ -14,6 +14,22 @@
     "https://wsrv.nl/*",
     "https://*.saymyname.website/*",
     "https://www.google.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.zarfilm.com/*",
+        "*://*.zhomis.info/*",
+        "*://*.digimoviez.com/*",
+        "*://*.filmo.ir/*",
+        "*://*.filmparsi.ir/*",
+        "*://*.moviesho.com/*",
+        "*://*.movielandz.com/*",
+        "*://*.uptvs.com/*"
+      ],
+      "js": ["content-sites.js"],
+      "run_at": "document_idle"
+    }
   ],
   "background": {
     "service_worker": "background.js"

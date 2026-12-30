@@ -4,6 +4,7 @@
   const api = window.FreeMovieExtApi;
   let currentLang = 'fa';
   let detectedTabTitle = '';
+  let detectedSiteMedia = null;
 
   const I18N = {
     fa: {
@@ -124,16 +125,47 @@
     }
   }
 
+  function showTabBanner(label) {
+    document.getElementById('tabTitleText').textContent = label;
+    document.getElementById('tabBanner').classList.remove('hidden');
+  }
+
   function detectActiveTabTitle() {
     if (!chrome.tabs || !chrome.tabs.query) return;
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
       const tab = tabs && tabs[0];
-      if (!tab || !tab.title || /^chrome|^edge|^about:/i.test(tab.url || '')) return;
-      const cleaned = api.cleanPageTitle(tab.title);
-      if (cleaned && cleaned.length >= 2 && cleaned.length <= 90) {
-        detectedTabTitle = cleaned;
-        document.getElementById('tabTitleText').textContent = cleaned;
-        document.getElementById('tabBanner').classList.remove('hidden');
+      if (!tab || /^chrome|^edge|^about:/i.test(tab.url || '')) return;
+
+      // Ask content-sites.js first on supported movie/series sites
+      if (tab.id && chrome.tabs.sendMessage) {
+        chrome.tabs.sendMessage(tab.id, { action: 'getDetectedMedia' }, (res) => {
+          if (!chrome.runtime.lastError && res && res.ok && res.data) {
+            detectedSiteMedia = res.data;
+            const label = res.data.originalTitle || res.data.title || res.data.imdbId;
+            if (label) {
+              detectedTabTitle = label;
+              showTabBanner(label);
+              return;
+            }
+          }
+          // Fallback to tab title cleanup on any other site
+          if (tab.title) {
+            const cleaned = api.cleanPageTitle(tab.title);
+            if (cleaned && cleaned.length >= 2 && cleaned.length <= 90) {
+              detectedTabTitle = cleaned;
+              showTabBanner(cleaned);
+            }
+          }
+        });
+        return;
+      }
+
+      if (tab.title) {
+        const cleaned = api.cleanPageTitle(tab.title);
+        if (cleaned && cleaned.length >= 2 && cleaned.length <= 90) {
+          detectedTabTitle = cleaned;
+          showTabBanner(cleaned);
+        }
       }
     });
   }
@@ -144,6 +176,30 @@
   });
 
   document.getElementById('extractBtn').addEventListener('click', () => {
+    if (detectedSiteMedia) {
+      const btn = document.getElementById('extractBtn');
+      const prev = btn.textContent;
+      btn.textContent = '...';
+      api.resolveMedia({ ...detectedSiteMedia, lang: currentLang })
+        .then((resolved) => {
+          btn.textContent = prev;
+          if (resolved && resolved.id) {
+            chrome.runtime.sendMessage({
+              action: 'openDetailsPage',
+              id: resolved.id,
+              type: resolved.type,
+              lang: currentLang
+            });
+          } else if (detectedTabTitle) {
+            runSearch(detectedTabTitle);
+          }
+        })
+        .catch(() => {
+          btn.textContent = prev;
+          if (detectedTabTitle) runSearch(detectedTabTitle);
+        });
+      return;
+    }
     if (detectedTabTitle) runSearch(detectedTabTitle);
   });
 

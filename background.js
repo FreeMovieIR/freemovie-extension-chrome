@@ -37,5 +37,62 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     return true;
   }
 
+  if (request.action === 'resolveAndFetchLinks') {
+    (async () => {
+      const api = self.FreeMovieExtApi;
+      const payload = request.payload || {};
+      const lang = payload.lang || 'fa';
+      const resolved = await api.resolveMedia({
+        imdbId: payload.imdbId,
+        title: payload.title,
+        originalTitle: payload.originalTitle,
+        year: payload.year,
+        type: payload.type,
+        lang
+      });
+      if (!resolved || !resolved.details) {
+        sendResponse({ ok: false, error: 'not_found' });
+        return;
+      }
+
+      const d = resolved.details;
+      const title = d.title || d.name || payload.title || '';
+      const originalTitle = d.original_title || d.original_name || payload.originalTitle || title;
+      const year = (d.release_date || d.first_air_date || payload.year || '').slice(0, 4);
+      const imdbId = d.external_ids?.imdb_id || d.imdb_id || payload.imdbId || '';
+      const numberOfSeasons = d.number_of_seasons || 1;
+
+      const links = await api.getAllDownloadLinks({
+        id: resolved.id,
+        type: resolved.type,
+        title,
+        originalTitle,
+        imdbId,
+        year,
+        numberOfSeasons
+      });
+
+      sendResponse({
+        ok: true,
+        data: {
+          media: {
+            id: resolved.id,
+            type: resolved.type,
+            title,
+            originalTitle,
+            year,
+            rating: d.vote_average ? Number(d.vote_average).toFixed(1) : '',
+            imdbId,
+            posterUrl: api.posterUrl(d.poster_path, 'w300')
+          },
+          links
+        }
+      });
+    })().catch((err) => {
+      sendResponse({ ok: false, error: err?.message || 'Error' });
+    });
+    return true;
+  }
+
   return false;
 });
