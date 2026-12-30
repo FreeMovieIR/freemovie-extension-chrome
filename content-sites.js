@@ -9,7 +9,7 @@
   let linksLoaded = false;
 
   const NOISE_RE = [
-    /\s*[-|–—:]\s*(IMDb|Rotten Tomatoes|TMDb|Zarfilm.*|زرفیلم.*|زر فیلم.*|Zhomis.*|ژومیس.*|DigiMoviez.*|دیجی موویز.*|Filmo.*|فیلمو.*|FilmParsi.*|فیلم پارسی.*|MovieSho.*|مووی شو.*|MovieLandz.*|مووی لندز.*|UpTVs.*|آپ تی وی.*).*$/i,
+    /\s*[-|–—:]\s*(IMDb|Rotten Tomatoes|TMDb|The Movie Database|Metacritic|Letterboxd|Netflix|Prime Video|Disney\+|Max|Hulu|Apple TV\+?|Paramount\+|Peacock|Crunchyroll|MUBI|Zarfilm.*|زرفیلم.*|زر فیلم.*|Zhomis.*|ژومیس.*|DigiMoviez.*|دیجی موویز.*|Filmo.*|فیلمو.*|FilmParsi.*|فیلم پارسی.*|MovieSho.*|مووی شو.*|MovieLandz.*|مووی لندز.*|UpTVs.*|آپ تی وی.*|Filimo.*|فیلیمو.*|Namava.*|نماوا.*|Filmnet.*|فیلم‌?نت.*|Sheyda.*|شیدا.*|GapFilm.*|گپ‌?فیلم.*|Tamashakhoneh.*|تماشاخونه.*|Lenz.*|لنز.*|Telewebion.*|تلوبیون.*|Hashure.*|هاشور.*|30nama.*|۳۰نما.*|30نما.*|AvaMovie.*|آوامووی.*|AlmasMovie.*|الماس مووی.*|MoboMovies.*|موبوموویز.*|ValaMovie.*|والامووی.*|KingMovie.*|کینگ مووی.*|Film2Movie.*|فیلم تو مووی.*|Bia2Movies.*|بیا تو موویز.*|DonyayeSerial.*|دنیای سریال.*|NightMovie.*|نایت مووی.*|HexDownload.*|هگز دانلود.*|SalamDL.*|سلام دانلود.*|MovieKade.*|مووی کده.*|TinyMoviez.*|تاینی موویز.*|FazFilm.*|فازفیلم.*|FilmBan.*|فیلم‌?بان.*|TakMovie.*|تک مووی.*).*$/i,
     /\s*\|\s*.*$/,
     /^(\s*(دانلود|تماشای\s*آنلاین|مشاهده)\s+)?(فیلم|سریال|انیمیشن|مستند|مینی\s*سریال)\s+/i,
     /\s*((با|همراه\s*با)\s+)?(دانلود\s*(فیلم|سریال|انیمیشن)|تماشای\s*آنلاین|زیرنویس\s*(فارسی|چسبیده)|دوبله\s*فارسی|بدون\s*سانسور|با\s*لینک\s*مستقیم|لینک\s*مستقیم|کیفیت\s*(عالی|خوب|بالا)|نسخه\s*کامل|کامل\s*رایگان|فصل\s*\d+|قسمت\s*\d+).*$/i,
@@ -50,6 +50,10 @@
   }
 
   function extractImdbId() {
+    // 0. Current page URL (e.g. imdb.com/title/tt...)
+    const urlMatch = location.href.match(/\/title\/(tt\d{5,10})/i);
+    if (urlMatch) return urlMatch[1].toLowerCase();
+
     // 1. Links to imdb.com/title/tt...
     const links = document.querySelectorAll('a[href*="imdb.com/title/tt"]');
     for (const a of links) {
