@@ -221,8 +221,8 @@
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        background: linear-gradient(135deg, #111827, #1e293b);
-        color: #facc15;
+        background: linear-gradient(135deg, #020617, #1e293b);
+        color: #f59e0b;
         border: 1.5px solid rgba(250, 204, 21, 0.7);
         border-radius: 999px;
         padding: 10px 16px;
@@ -271,7 +271,7 @@
       .fm-brand {
         font-size: 14px;
         font-weight: 800;
-        color: #facc15;
+        color: #f59e0b;
       }
       .fm-close {
         background: #1e293b;
@@ -335,12 +335,12 @@
         font-size: 12px;
       }
       .fm-dl:hover {
-        border-color: #facc15;
+        border-color: #f59e0b;
         background: #273449;
       }
       .fm-badge {
-        background: #facc15;
-        color: #111827;
+        background: #f59e0b;
+        color: #020617;
         font-weight: 800;
         font-size: 11px;
         padding: 2px 6px;
@@ -377,7 +377,7 @@
         text-decoration: none;
       }
       .fm-pill:hover {
-        border-color: #3b82f6;
+        border-color: #f59e0b;
       }
       .fm-actions {
         display: flex;
@@ -388,7 +388,7 @@
       .fm-btn {
         flex: 1;
         text-align: center;
-        background: #3b82f6;
+        background: #f59e0b;
         color: #fff;
         border: none;
         border-radius: 10px;
@@ -403,8 +403,8 @@
         background: #334155;
       }
       .fm-btn-accent {
-        background: #facc15;
-        color: #111827;
+        background: #f59e0b;
+        color: #020617;
       }
       .fm-msg {
         text-align: center;
