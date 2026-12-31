@@ -26,6 +26,8 @@
       newTab: 'تب جدید',
       syncNote: 'همگام با freemovieir.github.io',
       loading: 'در حال بارگذاری...',
+      updateAvail: 'نسخه جدید {v} آماده است',
+      updateBtn: 'دانلود',
       noData: 'خطا در دریافت اطلاعات.',
       noResults: 'نتیجه‌ای یافت نشد.',
       movie: 'MOVIE',
@@ -49,6 +51,8 @@
       newTab: 'New Tab',
       syncNote: 'Synced with freemovieir.github.io',
       loading: 'Loading...',
+      updateAvail: 'New version {v} available',
+      updateBtn: 'Download',
       noData: 'Failed to load data.',
       noResults: 'No results found.',
       movie: 'MOVIE',
@@ -276,10 +280,23 @@
     chrome.tabs.create({ url: chrome.runtime.getURL('newtab.html') });
   });
 
+  function renderUpdateBanner() {
+    chrome.storage.local.get('updateInfo', (res) => {
+      const info = res && res.updateInfo;
+      const banner = document.getElementById('updateBanner');
+      if (!banner || !info || !info.hasUpdate) return;
+      document.getElementById('updateBannerText').textContent = t('updateAvail').replace('{v}', info.latestTag || `v${info.latestVersion}`);
+      document.getElementById('updateBannerAction').textContent = t('updateBtn');
+      banner.href = info.downloadUrl || info.releaseUrl;
+      banner.classList.remove('hidden');
+    });
+  }
+
   chrome.storage.local.get('userLang', (result) => {
     const lang = result.userLang === 'en' ? 'en' : 'fa';
     applyLang(lang);
     loadLatest();
     detectActiveTabTitle();
+    renderUpdateBanner();
   });
 })();

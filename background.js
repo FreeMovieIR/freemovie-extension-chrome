@@ -2,12 +2,91 @@
 
 importScripts('lib/freemovie-api.js');
 
+const UPDATE_ALARM = 'fm_github_update_check';
+const UPDATE_REPO = 'FreeMovieIR/freemovie-extension-chrome';
+const UPDATE_ASSET = 'freemovie-extension-chrome.zip';
+
+function compareSemver(a, b) {
+  const pa = String(a || '').replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
+  const pb = String(b || '').replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const da = pa[i] || 0;
+    const db = pb[i] || 0;
+    if (da > db) return 1;
+    if (da < db) return -1;
+  }
+  return 0;
+}
+
+async function checkForGithubUpdate() {
+  try {
+    const current = chrome.runtime.getManifest().version;
+    const res = await fetch(`https://api.github.com/repos/${UPDATE_REPO}/releases/latest`, {
+      headers: { Accept: 'application/vnd.github+json' }
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const latestTag = String(data.tag_name || '').trim();
+    if (!latestTag) return null;
+
+    const hasUpdate = compareSemver(latestTag, current) > 0;
+    const asset = Array.isArray(data.assets)
+      ? data.assets.find((a) => a.name === UPDATE_ASSET) || data.assets[0]
+      : null;
+
+    const updateInfo = {
+      hasUpdate,
+      currentVersion: current,
+      latestVersion: latestTag.replace(/^v/i, ''),
+      latestTag,
+      releaseUrl: data.html_url || `https://github.com/${UPDATE_REPO}/releases/latest`,
+      downloadUrl: asset?.browser_download_url || data.html_url || `https://github.com/${UPDATE_REPO}/releases/latest`,
+      checkedAt: Date.now()
+    };
+
+    await chrome.storage.local.set({ updateInfo });
+    if (chrome.action && chrome.action.setBadgeText) {
+      if (hasUpdate) {
+        chrome.action.setBadgeBackgroundColor({ color: '#F59E0B' });
+        chrome.action.setBadgeText({ text: 'UP' });
+      } else {
+        chrome.action.setBadgeText({ text: '' });
+      }
+    }
+    return updateInfo;
+  } catch {
+    return null;
+  }
+}
+
+function scheduleUpdateAlarm() {
+  if (chrome.alarms && chrome.alarms.create) {
+    chrome.alarms.create(UPDATE_ALARM, { delayInMinutes: 1, periodInMinutes: 360 });
+  }
+}
+
 chrome.runtime.onInstalled.addListener(() => {
-  // Warm remote config from freemovieir.github.io
   if (self.FreeMovieExtApi) {
     self.FreeMovieExtApi.loadConfig().catch(() => {});
   }
+  scheduleUpdateAlarm();
+  checkForGithubUpdate();
 });
+
+if (chrome.runtime.onStartup) {
+  chrome.runtime.onStartup.addListener(() => {
+    scheduleUpdateAlarm();
+    checkForGithubUpdate();
+  });
+}
+
+if (chrome.alarms && chrome.alarms.onAlarm) {
+  chrome.alarms.onAlarm.addListener((alarm) => {
+    if (alarm && alarm.name === UPDATE_ALARM) {
+      checkForGithubUpdate();
+    }
+  });
+}
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (!request || typeof request !== 'object') return false;

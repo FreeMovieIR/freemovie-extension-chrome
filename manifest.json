@@ -1,15 +1,17 @@
 {
   "manifest_version": 3,
   "name": "FreeMovie — Download Links & Discovery",
-  "version": "2.5.2",
+  "version": "2.6.0",
   "description": "Detect movies/series on Iranian & international sites, browse latest releases, and fetch direct download links powered by freemovieir.github.io.",
   "permissions": [
     "activeTab",
     "storage",
-    "scripting"
+    "scripting",
+    "alarms"
   ],
   "host_permissions": [
     "https://freemovieir.github.io/*",
+    "https://api.github.com/*",
     "https://odd-disk-9903.armin-apple816467.workers.dev/*",
     "https://winappserver.com/*",
     "https://api.themoviedb.org/*",
