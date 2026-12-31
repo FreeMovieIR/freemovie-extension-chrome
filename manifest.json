@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "FreeMovie — Download Links & Discovery",
-  "version": "2.4.1",
+  "version": "2.4.2",
   "description": "Detect movies/series on Iranian & international sites, browse latest releases, and fetch direct download links powered by freemovieir.github.io.",
   "permissions": ["activeTab", "storage", "scripting"],
   "host_permissions": [
@@ -68,7 +68,25 @@
         "*://*.paramountplus.com/*",
         "*://*.peacocktv.com/*",
         "*://*.crunchyroll.com/*",
-        "*://*.mubi.com/*"
+        "*://*.mubi.com/*",
+        "*://*.mymoviz.app/*",
+        "*://*.movie-chi.ir/*",
+        "*://*.9movie.tv/*",
+        "*://*.boxmovie.github.io/*",
+        "*://*.bankmoviez.site/*",
+        "*://*.familymovie.tr/*",
+        "*://*.novamovie.cyou/*",
+        "*://*.bolbolkhaan.com/*",
+        "*://*.maviz.site/*",
+        "*://*.khanecinema.com/*",
+        "*://*.streamwide.top/*",
+        "*://*.kargadanmovie.com/*",
+        "*://*.f2medi.ir/*",
+        "*://*.almasmovie.website/*",
+        "*://*.cinema-tika.com/*",
+        "*://*.sarvnema.ir/*",
+        "*://*.hydrahd.gd/*",
+        "*://*.flystream.net/*"
       ],
       "js": ["content-sites.js"],
       "run_at": "document_idle"
