@@ -56,16 +56,18 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       }
 
       const d = resolved.details;
-      const title = d.title || d.name || payload.title || '';
-      const originalTitle = d.original_title || d.original_name || payload.originalTitle || title;
+      const enTitle = api.englishTitle ? api.englishTitle(d) : (d.title || d.name || payload.title || '');
+      const originalTitle = d.original_title || d.original_name || payload.originalTitle || enTitle;
       const year = (d.release_date || d.first_air_date || payload.year || '').slice(0, 4);
       const imdbId = d.external_ids?.imdb_id || d.imdb_id || payload.imdbId || '';
       const numberOfSeasons = d.number_of_seasons || 1;
+      const runtime = d.runtime || (Array.isArray(d.episode_run_time) && d.episode_run_time[0]) || 0;
+      const posterPath = api.englishPosterPath ? api.englishPosterPath(d) : d.poster_path;
 
       const links = await api.getAllDownloadLinks({
         id: resolved.id,
         type: resolved.type,
-        title,
+        title: enTitle,
         originalTitle,
         imdbId,
         year,
@@ -78,12 +80,15 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
           media: {
             id: resolved.id,
             type: resolved.type,
-            title,
+            title: enTitle,
             originalTitle,
+            overviewFa: d.overview_fa || d.overview || '',
+            overviewEn: d.overview_en || d.overview || '',
+            runtime,
             year,
             rating: d.vote_average ? Number(d.vote_average).toFixed(1) : '',
             imdbId,
-            posterUrl: api.posterUrl(d.poster_path, 'w300')
+            posterUrl: api.posterUrl(posterPath, 'w300')
           },
           links
         }

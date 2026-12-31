@@ -171,13 +171,14 @@
 
     try {
       const details = await api.getDetails(id, type, lang);
-      const title = details.title || details.name || '';
+      const title = api.englishTitle ? api.englishTitle(details) : (details.original_title || details.original_name || details.title || details.name || '');
       const originalTitle = details.original_title || details.original_name || title;
       const releaseDate = details.release_date || details.first_air_date || '';
       const year = releaseDate.slice(0, 4);
       const rating = details.vote_average ? Number(details.vote_average).toFixed(1) : '—';
-      const genres = (details.genres || []).map((g) => g.name).join('، ');
-      const poster = api.posterUrl(details.poster_path, 'w500');
+      const genres = (details.genres || []).map((g) => g.name).join(isFa ? '، ' : ', ');
+      const posterPath = api.englishPosterPath ? api.englishPosterPath(details) : details.poster_path;
+      const poster = api.posterUrl(posterPath, 'w500');
       const imdbId = details.external_ids?.imdb_id || details.imdb_id || '';
       const numberOfSeasons = details.number_of_seasons || 1;
       const siteUrl = api.getSitePageUrl({ type, id });
@@ -188,7 +189,7 @@
         <div class="details-hero">
           ${poster ? `<img class="details-poster" src="${api.escapeHtml(poster)}" alt="${api.escapeHtml(title)}">` : ''}
           <div>
-            <h1 class="details-title">${api.escapeHtml(title)}</h1>
+            <h1 class="details-title" dir="ltr">${api.escapeHtml(title)}</h1>
             <div class="details-meta">
               ${year ? `<span>📅 ${api.escapeHtml(year)}</span>` : ''}
               <span>⭐ ${api.escapeHtml(rating)}/10</span>

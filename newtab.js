@@ -43,15 +43,16 @@
 
     items.forEach((item) => {
       const type = item.media_type || fallbackType || 'movie';
-      const title = item.title || item.name || 'Untitled';
+      const title = api.englishTitle ? api.englishTitle(item) : (item.original_title || item.original_name || item.title || item.name || 'Untitled');
       const year = (item.release_date || item.first_air_date || '').slice(0, 4);
-      const img = api.posterUrl(item.poster_path, 'w300');
+      const posterPath = api.englishPosterPath ? api.englishPosterPath(item) : item.poster_path;
+      const img = api.posterUrl(posterPath, 'w300');
       const card = document.createElement('div');
       card.className = 'card';
       card.innerHTML = `
         ${img ? `<img src="${api.escapeHtml(img)}" alt="${api.escapeHtml(title)}" loading="lazy">` : ''}
         <div class="card-body">
-          <div class="card-title">${api.escapeHtml(title)}</div>
+          <div class="card-title" dir="ltr">${api.escapeHtml(title)}</div>
           <div class="card-meta"><span>${api.escapeHtml(year)}</span></div>
         </div>
       `;
