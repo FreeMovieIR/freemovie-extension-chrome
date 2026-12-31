@@ -35,6 +35,8 @@
             </span>
             <span aria-hidden="true">⬇</span>
           </a>
+          <a class="player-pill vlc" href="${api.escapeHtml(`vlc://${item.url}`)}" title="${isFa ? 'پخش در VLC' : 'Play in VLC'}">VLC</a>
+          <a class="player-pill pot" href="${api.escapeHtml(`potplayer://${item.url}`)}" title="${isFa ? 'پخش در PotPlayer' : 'Play in PotPlayer'}">Pot</a>
           <a class="report-btn" href="${api.escapeHtml(reportUrl)}" target="_blank" rel="nofollow noopener noreferrer"
              title="${isFa ? 'گزارش خرابی' : 'Report broken link'}">!</a>
         </div>
@@ -77,6 +79,8 @@
               </span>
               <span aria-hidden="true">⬇</span>
             </a>
+            <a class="player-pill vlc" href="${api.escapeHtml(`vlc://${ep.url}`)}" title="${isFa ? 'پخش در VLC' : 'Play in VLC'}">VLC</a>
+            <a class="player-pill pot" href="${api.escapeHtml(`potplayer://${ep.url}`)}" title="${isFa ? 'پخش در PotPlayer' : 'Play in PotPlayer'}">Pot</a>
             <a class="report-btn" href="${api.escapeHtml(reportUrl)}" target="_blank" rel="nofollow noopener noreferrer"
                title="${isFa ? 'گزارش خرابی' : 'Report broken link'}">!</a>
           </div>

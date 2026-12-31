@@ -31,6 +31,8 @@
       filterDub: 'دوبله',
       filterSub: 'زیرنویس',
       download: 'دانلود',
+      playVlc: 'پخش در VLC',
+      playPot: 'پخش در PotPlayer',
       dubLabel: 'دوبله فارسی',
       subLabel: 'زیرنویس فارسی',
       sizeUnknown: 'نامشخص',
@@ -66,6 +68,8 @@
       filterDub: 'Dubbed',
       filterSub: 'Subbed',
       download: 'Download',
+      playVlc: 'Play in VLC',
+      playPot: 'Play in PotPlayer',
       dubLabel: 'Persian Dub',
       subLabel: 'Persian Sub',
       sizeUnknown: 'Unknown',
@@ -693,7 +697,49 @@
         background: rgba(30, 41, 59, 0.85);
         transform: translateY(-1px);
       }
-      .fm-dl-main {
+      .fm-dl-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .fm-dl-row .fm-dl {
+        flex: 1;
+        min-width: 0;
+      }
+      .fm-player-btns {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        flex-shrink: 0;
+      }
+      .fm-player-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 3px 6px;
+        border-radius: 6px;
+        font-family: "Inter", sans-serif;
+        font-size: 9px;
+        font-weight: 800;
+        text-decoration: none;
+        letter-spacing: 0.02em;
+        background: rgba(15, 23, 42, 0.85);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        color: #cbd5e1;
+        line-height: 1.15;
+        transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+      }
+      .fm-player-btn.vlc:hover {
+        border-color: #f97316;
+        color: #fdba74;
+        background: rgba(249, 115, 22, 0.16);
+      }
+      .fm-player-btn.pot:hover {
+        border-color: #f59e0b;
+        color: #fde68a;
+        background: rgba(245, 158, 11, 0.16);
+      }
+      .fm-dl-row .fm-dl-main {
         display: flex;
         align-items: center;
         gap: 9px;
@@ -961,20 +1007,28 @@
           ${filtered.length ? filtered.map((item, idx) => {
             const codec = detectCodecChip(item);
             const isFeatured = idx === 0 && /1080|2160|4k/i.test(item.quality || '');
+            const vlcUrl = `vlc://${item.url}`;
+            const potUrl = `potplayer://${item.url}`;
             return `
-              <a class="fm-dl ${isFeatured ? 'featured' : ''}" href="${esc(item.url)}" target="_blank" rel="nofollow noopener noreferrer">
-                <div class="fm-dl-main">
-                  ${item.quality ? `<span class="fm-badge ${qualityTierClass(item.quality)}">${esc(item.quality)}</span>` : ''}
-                  <span class="fm-dl-info">
-                    ${esc(formatLinkHint(item))}
-                    ${codec ? `<span class="fm-codec">${esc(codec)}</span>` : ''}
-                  </span>
+              <div class="fm-dl-row">
+                <a class="fm-dl ${isFeatured ? 'featured' : ''}" href="${esc(item.url)}" target="_blank" rel="nofollow noopener noreferrer">
+                  <div class="fm-dl-main">
+                    ${item.quality ? `<span class="fm-badge ${qualityTierClass(item.quality)}">${esc(item.quality)}</span>` : ''}
+                    <span class="fm-dl-info">
+                      ${esc(formatLinkHint(item))}
+                      ${codec ? `<span class="fm-codec">${esc(codec)}</span>` : ''}
+                    </span>
+                  </div>
+                  <div class="fm-dl-end">
+                    <span class="fm-size ${item.size ? '' : 'muted'}">${esc(item.size || wt('sizeUnknown'))}</span>
+                    <span class="fm-dl-icon" aria-hidden="true">↓</span>
+                  </div>
+                </a>
+                <div class="fm-player-btns">
+                  <a class="fm-player-btn vlc" href="${esc(vlcUrl)}" title="${esc(wt('playVlc'))}">VLC</a>
+                  <a class="fm-player-btn pot" href="${esc(potUrl)}" title="${esc(wt('playPot'))}">Pot</a>
                 </div>
-                <div class="fm-dl-end">
-                  <span class="fm-size ${item.size ? '' : 'muted'}">${esc(item.size || wt('sizeUnknown'))}</span>
-                  <span class="fm-dl-icon" aria-hidden="true">↓</span>
-                </div>
-              </a>
+              </div>
             `;
           }).join('') : `<div class="fm-msg">${esc(wt('noFiltered'))}</div>`}
         </div>
