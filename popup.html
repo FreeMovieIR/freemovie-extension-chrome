@@ -22,6 +22,7 @@
     <a href="https://freemovieir.github.io" target="_blank" rel="noopener noreferrer" class="brand">
       <img src="icon48.png" alt="FreeMovie">
       <span id="brandName">فیری مووی</span>
+      <span class="fm-ver-badge">v2.2</span>
     </a>
     <select id="langSwitch" class="lang-select" aria-label="Language">
       <option value="fa">فارسی</option>
@@ -29,6 +30,7 @@
     </select>
   </header>
 
+  <main class="popup-main">
   <div id="tabBanner" class="tab-banner hidden">
     <span id="tabTitleText" class="tab-banner-title"></span>
     <button id="extractBtn" class="btn btn-accent btn-sm" type="button">جستجو</button>
@@ -55,15 +57,12 @@
       <p class="muted" style="grid-column: 1 / -1; text-align: center;">در حال بارگذاری...</p>
     </div>
   </div>
+  </main>
 
-  <div class="actions-row" style="margin-top: 12px;">
-    <button id="viewAllButton" class="btn btn-primary btn-block" type="button">مشاهده همه تازه‌ها</button>
-  </div>
-
-  <footer class="footer">
-    <a href="https://freemovieir.github.io" target="_blank" rel="noopener noreferrer">
-      🌐 freemovieir.github.io
-    </a>
+  <footer class="popup-footer-nav">
+    <button id="viewAllButton" class="popup-footer-link is-accent" type="button">تازه‌ها</button>
+    <a href="https://freemovieir.github.io" target="_blank" rel="noopener noreferrer" class="popup-footer-link">وب‌سایت</a>
+    <a href="https://stitch.google.com/projects/7017347033150250975" target="_blank" rel="noopener noreferrer" class="popup-footer-link">طراحی Stitch</a>
   </footer>
 
   <script src="lib/freemovie-api.js"></script>
