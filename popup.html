@@ -7,62 +7,70 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="popup-body">
-  <div id="language-selection" class="modal-overlay hidden">
-    <div class="modal-card">
-      <h2>🎯 انتخاب زبان / Language</h2>
-      <select id="language">
-        <option value="fa">فارسی</option>
-        <option value="en">English</option>
-      </select>
-      <button id="saveLanguage" class="btn btn-primary btn-block" type="button">ذخیره / Save</button>
-    </div>
-  </div>
-
-  <header class="brand-row">
-    <a href="https://freemovieir.github.io" target="_blank" rel="noopener noreferrer" class="brand">
-      <img src="icon48.png" alt="FreeMovie">
-      <span id="brandName">فیری مووی</span>
-      <span class="fm-ver-badge">v2.2</span>
+  <header class="fm-pop-header">
+    <a href="https://freemovieir.github.io" target="_blank" rel="noopener noreferrer" class="fm-pop-brand">
+      <div class="fm-pop-mark" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l15 8-15 8V4z"/></svg>
+      </div>
+      <strong id="brandName" class="fm-pop-title">فیری مووی</strong>
+      <span class="fm-ver-badge">v2.4.1</span>
     </a>
-    <select id="langSwitch" class="lang-select" aria-label="Language">
-      <option value="fa">فارسی</option>
-      <option value="en">EN</option>
-    </select>
+    <div class="fm-pop-lang" role="group" aria-label="Language">
+      <button id="langFaBtn" class="fm-pop-lang-btn active" data-lang="fa" type="button">فارسی</button>
+      <button id="langEnBtn" class="fm-pop-lang-btn" data-lang="en" type="button">EN</button>
+    </div>
   </header>
 
   <main class="popup-main">
-  <div id="tabBanner" class="tab-banner hidden">
-    <span id="tabTitleText" class="tab-banner-title"></span>
-    <button id="extractBtn" class="btn btn-accent btn-sm" type="button">جستجو</button>
-  </div>
+    <section id="tabBanner" class="fm-det-card hidden">
+      <div class="fm-det-top">
+        <span class="fm-det-src"><span class="fm-det-dot"></span><span id="detStatusText">تشخیص در تب فعال</span></span>
+        <span id="detSitesText" class="fm-det-sites">۵۱ سایت</span>
+      </div>
+      <div class="fm-det-main">
+        <img id="detPoster" class="fm-det-poster hidden" src="" alt="">
+        <div id="detPosterFallback" class="fm-det-poster fm-det-poster-fallback" aria-hidden="true"></div>
+        <div class="fm-det-info">
+          <div id="tabTitleText" class="fm-det-title" dir="ltr"></div>
+          <div id="detMetaText" class="fm-det-meta" dir="ltr"></div>
+        </div>
+      </div>
+      <div class="fm-det-ctas">
+        <button id="extractBtn" class="fm-det-btn-p" type="button">دریافت لینک‌های مستقیم</button>
+        <button id="openSiteBtn" class="fm-det-btn-s" type="button">مشاهده در سایت</button>
+      </div>
+    </section>
 
-  <form id="searchForm" class="search-bar">
-    <input id="searchInput" class="search-input" type="text" placeholder="نام فیلم یا سریال را جستجو کنید...">
-    <button id="searchBtn" class="btn btn-primary btn-sm" type="submit">جستجو</button>
-  </form>
+    <form id="searchForm" class="fm-pop-search">
+      <input id="searchInput" class="fm-pop-search-input" type="text" placeholder="جستجوی فیلم یا سریال...">
+      <button id="searchBtn" class="fm-pop-search-btn" type="submit">جستجو</button>
+    </form>
 
-  <div id="resultsSection" class="hidden">
-    <div class="section-title">
-      <span id="resultsHeading">نتایج جستجو</span>
-      <button id="clearSearchBtn" class="btn btn-secondary btn-sm" type="button">بازگشت</button>
-    </div>
-    <div id="searchResults" class="grid-popup"></div>
-  </div>
+    <section id="resultsSection" class="hidden">
+      <div class="fm-pop-sec-h">
+        <span id="resultsHeading">نتایج جستجو</span>
+        <button id="clearSearchBtn" class="fm-pop-seeall" type="button">بازگشت</button>
+      </div>
+      <div id="searchResults" class="grid-popup"></div>
+    </section>
 
-  <div id="latestSection">
-    <div class="section-title">
-      <span id="latestHeading">جدیدترین فیلم‌ها</span>
-    </div>
-    <div id="movies" class="grid-popup">
-      <p class="muted" style="grid-column: 1 / -1; text-align: center;">در حال بارگذاری...</p>
-    </div>
-  </div>
+    <section id="latestSection">
+      <div class="fm-pop-sec-h">
+        <span id="latestHeading">جدیدترین فیلم‌ها</span>
+        <button id="seeAllTopBtn" class="fm-pop-seeall" type="button">مشاهده همه</button>
+      </div>
+      <div id="movies" class="grid-popup">
+        <p class="muted" style="grid-column: 1 / -1; text-align: center;">در حال بارگذاری...</p>
+      </div>
+    </section>
+
+    <p id="popupSyncNote" class="fm-pop-sync-note">همگام با freemovieir.github.io</p>
   </main>
 
   <footer class="popup-footer-nav">
     <button id="viewAllButton" class="popup-footer-link is-accent" type="button">تازه‌ها</button>
-    <a href="https://freemovieir.github.io" target="_blank" rel="noopener noreferrer" class="popup-footer-link">وب‌سایت</a>
-    <a href="https://stitch.google.com/projects/7017347033150250975" target="_blank" rel="noopener noreferrer" class="popup-footer-link">طراحی Stitch</a>
+    <a id="footerWebLink" href="https://freemovieir.github.io" target="_blank" rel="noopener noreferrer" class="popup-footer-link">وب‌سایت</a>
+    <button id="footerNewTabBtn" class="popup-footer-link" type="button">تب جدید</button>
   </footer>
 
   <script src="lib/freemovie-api.js"></script>

@@ -5,39 +5,54 @@
   let currentLang = 'fa';
   let detectedTabTitle = '';
   let detectedSiteMedia = null;
+  let resolvedTabUrl = 'https://freemovieir.github.io';
 
   const I18N = {
     fa: {
       dir: 'rtl',
       brand: 'فیری مووی',
-      searchPlaceholder: 'نام فیلم یا سریال را جستجو کنید...',
+      detStatus: 'تشخیص در تب فعال',
+      detSites: '۵۱ سایت',
+      tabExtractBtn: 'دریافت لینک‌های مستقیم',
+      openSiteBtn: 'مشاهده در سایت',
+      searchPlaceholder: 'جستجوی فیلم یا سریال...',
       searchBtn: 'جستجو',
-      tabExtractBtn: 'یافتن لینک',
       resultsHeading: 'نتایج جستجو',
       clearBtn: 'بازگشت',
       latestHeading: 'جدیدترین فیلم‌ها',
-      viewAll: 'مشاهده همه تازه‌ها',
+      seeAll: 'مشاهده همه',
+      viewAll: 'تازه‌ها',
+      webCatalog: 'وب‌سایت',
+      newTab: 'تب جدید',
+      syncNote: 'همگام با freemovieir.github.io',
       loading: 'در حال بارگذاری...',
       noData: 'خطا در دریافت اطلاعات.',
       noResults: 'نتیجه‌ای یافت نشد.',
-      movie: 'فیلم',
-      tv: 'سریال'
+      movie: 'MOVIE',
+      tv: 'SERIES'
     },
     en: {
       dir: 'ltr',
       brand: 'FreeMovie',
-      searchPlaceholder: 'Search movie or TV series...',
-      searchBtn: 'Search',
-      tabExtractBtn: 'Find links',
+      detStatus: 'Detected on Active Tab',
+      detSites: 'IMDb · 51 Sites',
+      tabExtractBtn: 'Get Direct Links',
+      openSiteBtn: 'Open Site',
+      searchPlaceholder: 'Search movie or series...',
+      searchBtn: 'Find',
       resultsHeading: 'Search Results',
       clearBtn: 'Back',
-      latestHeading: 'Latest Movies',
-      viewAll: 'View All New Releases',
+      latestHeading: 'Latest Releases',
+      seeAll: 'See all',
+      viewAll: 'New Releases',
+      webCatalog: 'Web Catalog',
+      newTab: 'New Tab',
+      syncNote: 'Synced with freemovieir.github.io',
       loading: 'Loading...',
       noData: 'Failed to load data.',
       noResults: 'No results found.',
-      movie: 'Movie',
-      tv: 'Series'
+      movie: 'MOVIE',
+      tv: 'SERIES'
     }
   };
 
@@ -49,15 +64,23 @@
     currentLang = lang === 'en' ? 'en' : 'fa';
     document.documentElement.lang = currentLang;
     document.documentElement.dir = t('dir');
-    document.getElementById('langSwitch').value = currentLang;
+    document.getElementById('langFaBtn').classList.toggle('active', currentLang === 'fa');
+    document.getElementById('langEnBtn').classList.toggle('active', currentLang === 'en');
     document.getElementById('brandName').textContent = t('brand');
+    document.getElementById('detStatusText').textContent = t('detStatus');
+    document.getElementById('detSitesText').textContent = t('detSites');
+    document.getElementById('extractBtn').textContent = t('tabExtractBtn');
+    document.getElementById('openSiteBtn').textContent = t('openSiteBtn');
     document.getElementById('searchInput').placeholder = t('searchPlaceholder');
     document.getElementById('searchBtn').textContent = t('searchBtn');
-    document.getElementById('extractBtn').textContent = t('tabExtractBtn');
     document.getElementById('resultsHeading').textContent = t('resultsHeading');
     document.getElementById('clearSearchBtn').textContent = t('clearBtn');
     document.getElementById('latestHeading').textContent = t('latestHeading');
+    document.getElementById('seeAllTopBtn').textContent = t('seeAll');
     document.getElementById('viewAllButton').textContent = t('viewAll');
+    document.getElementById('footerWebLink').textContent = t('webCatalog');
+    document.getElementById('footerNewTabBtn').textContent = t('newTab');
+    document.getElementById('popupSyncNote').textContent = t('syncNote');
   }
 
   function renderCards(container, items, fallbackType) {
@@ -70,20 +93,18 @@
     items.forEach((item) => {
       const type = item.media_type || fallbackType || 'movie';
       const title = api.englishTitle ? api.englishTitle(item) : (item.original_title || item.original_name || item.title || item.name || 'Untitled');
-      const year = (item.release_date || item.first_air_date || '').slice(0, 4);
+      const rating = item.vote_average ? `${Number(item.vote_average).toFixed(1)}` : '';
+      const badge = rating ? `★ ${rating}` : (type === 'tv' ? t('tv') : t('movie'));
       const posterPath = api.englishPosterPath ? api.englishPosterPath(item) : item.poster_path;
       const img = api.posterUrl(posterPath, 'w300');
       const card = document.createElement('div');
-      card.className = 'card';
+      card.className = 'fm-pop-card';
       card.innerHTML = `
-        ${img ? `<img src="${api.escapeHtml(img)}" alt="${api.escapeHtml(title)}" loading="lazy">` : ''}
-        <div class="card-body">
-          <div class="card-title" dir="ltr">${api.escapeHtml(title)}</div>
-          <div class="card-meta">
-            <span>${api.escapeHtml(type === 'tv' ? t('tv') : t('movie'))}</span>
-            <span>${api.escapeHtml(year)}</span>
-          </div>
+        <div class="fm-pop-art">
+          ${img ? `<img src="${api.escapeHtml(img)}" alt="${api.escapeHtml(title)}" loading="lazy">` : ''}
+          <span class="fm-pop-qbadge">${api.escapeHtml(badge)}</span>
         </div>
+        <div class="fm-pop-ct">${api.escapeHtml(title)}</div>
       `;
       card.addEventListener('click', () => {
         chrome.runtime.sendMessage({
@@ -101,7 +122,7 @@
     const container = document.getElementById('movies');
     container.innerHTML = `<p class="muted" style="grid-column: 1 / -1; text-align: center;">${api.escapeHtml(t('loading'))}</p>`;
     try {
-      const results = await api.getNowPlaying(currentLang);
+      const results = await api.getNowPlaying();
       renderCards(container, results.slice(0, 6), 'movie');
     } catch {
       container.innerHTML = `<p class="error-text" style="grid-column: 1 / -1;">${api.escapeHtml(t('noData'))}</p>`;
@@ -119,15 +140,25 @@
     container.innerHTML = `<p class="muted" style="grid-column: 1 / -1; text-align: center;">${api.escapeHtml(t('loading'))}</p>`;
 
     try {
-      const results = await api.searchMulti(cleaned, currentLang);
-      renderCards(container, results.slice(0, 10));
+      const results = await api.searchMulti(cleaned);
+      renderCards(container, results.slice(0, 9));
     } catch {
       container.innerHTML = `<p class="error-text" style="grid-column: 1 / -1;">${api.escapeHtml(t('noData'))}</p>`;
     }
   }
 
-  function showTabBanner(label) {
+  function showTabBanner(label, metaParts, posterPath, siteUrl) {
     document.getElementById('tabTitleText').textContent = label;
+    document.getElementById('detMetaText').textContent = (metaParts || []).filter(Boolean).join(' · ');
+    if (siteUrl) resolvedTabUrl = siteUrl;
+    const posterImg = document.getElementById('detPoster');
+    const fallback = document.getElementById('detPosterFallback');
+    if (posterPath) {
+      posterImg.src = api.posterUrl(posterPath, 'w185');
+      posterImg.alt = label;
+      posterImg.classList.remove('hidden');
+      fallback.classList.add('hidden');
+    }
     document.getElementById('tabBanner').classList.remove('hidden');
   }
 
@@ -135,9 +166,8 @@
     if (!chrome.tabs || !chrome.tabs.query) return;
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
       const tab = tabs && tabs[0];
-      if (!tab || /^chrome|^edge|^about:/i.test(tab.url || '')) return;
+      if (!tab || /^chrome|^edge|^about:|^moz-extension:|^firefox:/i.test(tab.url || '')) return;
 
-      // Ask content-sites.js first on supported movie/series sites
       if (tab.id && chrome.tabs.sendMessage) {
         chrome.tabs.sendMessage(tab.id, { action: 'getDetectedMedia' }, (res) => {
           if (!chrome.runtime.lastError && res && res.ok && res.data) {
@@ -145,16 +175,29 @@
             const label = res.data.originalTitle || res.data.title || res.data.imdbId;
             if (label) {
               detectedTabTitle = label;
-              showTabBanner(label);
+              const meta = [res.data.year, res.data.type === 'tv' ? 'Series' : 'Movie', res.data.imdbId];
+              showTabBanner(label, meta, '', '');
+              // Enrich card with English poster & rating in background
+              api.resolveMedia({ ...res.data, lang: currentLang })
+                .then((resolved) => {
+                  if (!resolved || !resolved.details) return;
+                  const d = resolved.details;
+                  const enTitle = api.englishTitle ? api.englishTitle(d) : label;
+                  const year = (d.release_date || d.first_air_date || res.data.year || '').slice(0, 4);
+                  const rating = d.vote_average ? `${Number(d.vote_average).toFixed(1)} / 10` : '';
+                  const posterPath = api.englishPosterPath ? api.englishPosterPath(d) : d.poster_path;
+                  const siteUrl = api.getSitePageUrl({ type: resolved.type, id: resolved.id });
+                  showTabBanner(enTitle, [year, resolved.type === 'tv' ? 'Series' : 'Movie', rating], posterPath, siteUrl);
+                })
+                .catch(() => {});
               return;
             }
           }
-          // Fallback to tab title cleanup on any other site
           if (tab.title) {
             const cleaned = api.cleanPageTitle(tab.title);
             if (cleaned && cleaned.length >= 2 && cleaned.length <= 90) {
               detectedTabTitle = cleaned;
-              showTabBanner(cleaned);
+              showTabBanner(cleaned, ['Web Page'], '', '');
             }
           }
         });
@@ -165,11 +208,22 @@
         const cleaned = api.cleanPageTitle(tab.title);
         if (cleaned && cleaned.length >= 2 && cleaned.length <= 90) {
           detectedTabTitle = cleaned;
-          showTabBanner(cleaned);
+          showTabBanner(cleaned, ['Web Page'], '', '');
         }
       }
     });
   }
+
+  function setLanguage(lang) {
+    const next = lang === 'en' ? 'en' : 'fa';
+    if (next === currentLang) return;
+    chrome.storage.local.set({ userLang: next }, () => {
+      applyLang(next);
+    });
+  }
+
+  document.getElementById('langFaBtn').addEventListener('click', () => setLanguage('fa'));
+  document.getElementById('langEnBtn').addEventListener('click', () => setLanguage('en'));
 
   document.getElementById('searchForm').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -204,32 +258,22 @@
     if (detectedTabTitle) runSearch(detectedTabTitle);
   });
 
+  document.getElementById('openSiteBtn').addEventListener('click', () => {
+    chrome.tabs.create({ url: resolvedTabUrl });
+  });
+
   document.getElementById('clearSearchBtn').addEventListener('click', () => {
     document.getElementById('resultsSection').classList.add('hidden');
     document.getElementById('latestSection').classList.remove('hidden');
     document.getElementById('searchInput').value = '';
   });
 
-  document.getElementById('viewAllButton').addEventListener('click', () => {
-    chrome.runtime.sendMessage({ action: 'openNewReleasesPage', lang: currentLang });
-  });
+  const openReleases = () => chrome.runtime.sendMessage({ action: 'openNewReleasesPage', lang: currentLang });
+  document.getElementById('viewAllButton').addEventListener('click', openReleases);
+  document.getElementById('seeAllTopBtn').addEventListener('click', openReleases);
 
-  document.getElementById('langSwitch').addEventListener('change', (e) => {
-    const lang = e.target.value;
-    chrome.storage.local.set({ userLang: lang }, () => {
-      applyLang(lang);
-      loadLatest();
-    });
-  });
-
-  document.getElementById('saveLanguage').addEventListener('click', () => {
-    const lang = document.getElementById('language').value;
-    chrome.storage.local.set({ userLang: lang }, () => {
-      document.getElementById('language-selection').classList.add('hidden');
-      applyLang(lang);
-      loadLatest();
-      detectActiveTabTitle();
-    });
+  document.getElementById('footerNewTabBtn').addEventListener('click', () => {
+    chrome.tabs.create({ url: chrome.runtime.getURL('newtab.html') });
   });
 
   chrome.storage.local.get('userLang', (result) => {
