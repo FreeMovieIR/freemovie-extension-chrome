@@ -1,9 +1,13 @@
 {
   "manifest_version": 3,
   "name": "FreeMovie — Download Links & Discovery",
-  "version": "2.4.2",
+  "version": "2.5.0",
   "description": "Detect movies/series on Iranian & international sites, browse latest releases, and fetch direct download links powered by freemovieir.github.io.",
-  "permissions": ["activeTab", "storage", "scripting"],
+  "permissions": [
+    "activeTab",
+    "storage",
+    "scripting"
+  ],
   "host_permissions": [
     "https://freemovieir.github.io/*",
     "https://odd-disk-9903.armin-apple816467.workers.dev/*",
@@ -86,9 +90,82 @@
         "*://*.cinema-tika.com/*",
         "*://*.sarvnema.ir/*",
         "*://*.hydrahd.gd/*",
-        "*://*.flystream.net/*"
+        "*://*.flystream.net/*",
+        "*://*.hexdl.com/*",
+        "*://*.upmedia.me/*",
+        "*://*.dlroozane.net/*",
+        "*://*.doostihaa.com/*",
+        "*://*.avasaraw.top/*",
+        "*://*.empirebesttv.com/*",
+        "*://*.valamoviee.com/*",
+        "*://*.filmkio.run/*",
+        "*://*.golchindlg74.site/*",
+        "*://*.imovies-dl.com/*",
+        "*://*.kingmovi.com/*",
+        "*://*.animebin.arshiaplus.com/*",
+        "*://*.donyayeserial-new1.top/*",
+        "*://*.mobomovies.co/*",
+        "*://*.filmaz.ir/*",
+        "*://*.filmyar.net/*",
+        "*://*.darknama.pages.dev/*",
+        "*://*.cinemafreak.app/*",
+        "*://*.mercimovie.info/*",
+        "*://*.miramovie.top/*",
+        "*://*.uncutmovie.org/*",
+        "*://*.showfilix.com/*",
+        "*://*.bamabin.com/*",
+        "*://*.limo.film/*",
+        "*://*.fardadl-hd.com/*",
+        "*://*.bcmovie.online/*",
+        "*://*.batistuta.eu/*",
+        "*://*.bluemoviee.com/*",
+        "*://*.mymoviz.co/*",
+        "*://*.9movie.info/*",
+        "*://*.kingmoi.com/*",
+        "*://*.lianmovie.ir/*",
+        "*://*.tmk.ir/*",
+        "*://*.filmekade.ir/*",
+        "*://*.zardfilm.in/*",
+        "*://*.cineby.at/*",
+        "*://*.irwarez.sbs/*",
+        "*://*.filmzi.ir/*",
+        "*://*.myf2mx.ir/*",
+        "*://*.zedmovie9.fun/*",
+        "*://*.mydima.sbs/*",
+        "*://*.justwatch.com/*",
+        "*://*.trakt.tv/*",
+        "*://*.simkl.com/*",
+        "*://*.tvtime.com/*",
+        "*://*.serializd.com/*",
+        "*://*.myanimelist.net/*",
+        "*://*.anilist.co/*",
+        "*://*.plex.tv/*",
+        "*://*.tubitv.com/*",
+        "*://*.pluto.tv/*",
+        "*://*.kanopy.com/*",
+        "*://*.viki.com/*",
+        "*://*.hidive.com/*",
+        "*://*.shudder.com/*",
+        "*://*.criterionchannel.com/*",
+        "*://*.starz.com/*",
+        "*://*.amcplus.com/*",
+        "*://*.britbox.com/*",
+        "*://*.acorn.tv/*",
+        "*://*.allmovie.com/*",
+        "*://*.allocine.fr/*",
+        "*://*.filmweb.pl/*",
+        "*://*.kinopoisk.ru/*",
+        "*://*.senscritique.com/*",
+        "*://*.iq.com/*",
+        "*://*.wetv.vip/*",
+        "*://*.curiositystream.com/*",
+        "*://*.moviesanywhere.com/*",
+        "*://*.fandango.com/*",
+        "*://*.boxofficemojo.com/*"
       ],
-      "js": ["content-sites.js"],
+      "js": [
+        "content-sites.js"
+      ],
       "run_at": "document_idle"
     }
   ],
@@ -113,8 +190,12 @@
   },
   "web_accessible_resources": [
     {
-      "resources": ["vazirmatn.woff2"],
-      "matches": ["<all_urls>"]
+      "resources": [
+        "vazirmatn.woff2"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
     }
   ]
 }
