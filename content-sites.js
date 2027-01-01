@@ -47,7 +47,18 @@
       subtitle: 'زیرنویس',
       noFiltered: 'لینکی در این دسته‌بندی موجود نیست.',
       retryDirect: 'تلاش مجدد برای دریافت لینک مستقیم',
-      directUnavailable: 'لینک مستقیم در دسترس نبود؛ می‌توانید از سرورهای کمکی استفاده کنید یا دوباره تلاش کنید.'
+      directUnavailable: 'لینک مستقیم در دسترس نبود؛ می‌توانید از سرورهای کمکی استفاده کنید یا دوباره تلاش کنید.',
+      teaserTitle: 'تیزر و معرفی',
+      teaserMeta: 'پیش‌نمایش رسمی',
+      officialTeaser: 'تیزر رسمی',
+      finale: 'پایان فصل',
+      episodesUnit: 'قسمت',
+      qualitiesUnit: 'کیفیت',
+      seasonsUnit: 'فصل',
+      videoUnit: 'ویدیو',
+      tapToExpand: 'برای باز کردن فصل کلیک کنید',
+      subShort: 'زیرنویس',
+      dubShort: 'دوبله'
     },
     en: {
       brand: 'FreeMovie',
@@ -84,12 +95,125 @@
       subtitle: 'Subtitles',
       noFiltered: 'No links in this category.',
       retryDirect: 'Retry direct links',
-      directUnavailable: 'Direct links unavailable right now; use mirror servers below or retry.'
+      directUnavailable: 'Direct links unavailable right now; use mirror servers below or retry.',
+      teaserTitle: 'Teaser & Extras',
+      teaserMeta: 'Official preview',
+      officialTeaser: 'Official Teaser',
+      finale: 'Season Finale',
+      episodesUnit: 'eps',
+      qualitiesUnit: 'qualities',
+      seasonsUnit: 'seasons',
+      videoUnit: 'video',
+      tapToExpand: 'Click a season to expand',
+      subShort: 'Sub',
+      dubShort: 'Dub'
     }
   };
 
   function wt(key) {
     return (WIDGET_I18N[currentLang] || WIDGET_I18N.fa)[key] || key;
+  }
+
+  function qualityRank(label) {
+    const s = String(label || '').toLowerCase();
+    let score = 0;
+    if (s.includes('2160') || s.includes('4k')) score = 2160;
+    else if (s.includes('1080')) score = 1080;
+    else if (s.includes('720')) score = 720;
+    else if (s.includes('480')) score = 480;
+    else if (s.includes('360')) score = 360;
+    if (s.includes('x265') || s.includes('hevc')) score += 1;
+    if (s.includes('دوبله') || s.includes('dub')) score += 10000;
+    return score;
+  }
+
+  function parseSeasonEntry(rawName) {
+    const raw = String(rawName || '').trim();
+    const isTeaser = /تیزر|teaser|trailer|پیش\s*نمایش|آنونس|extra/i.test(raw);
+    if (isTeaser) {
+      return { key: 'teaser', isTeaser: true, badge: 'PV', seasonNum: 0, label: raw || wt('teaserTitle'), resShort: '', tag: '' };
+    }
+
+    const numMatch = raw.match(/(?:فصل|season|s)\s*(\d+)/i) || raw.match(/^(\d{1,2})\b/);
+    const seasonNum = numMatch ? parseInt(numMatch[1], 10) : 0;
+    const isDub = /دوبله|dub/i.test(raw);
+    const isSub = /زیرنویس|sub/i.test(raw);
+    const tag = isDub ? wt('dubShort') : (isSub ? wt('subShort') : '');
+
+    let qualityLabel = raw;
+    if (numMatch) {
+      qualityLabel = qualityLabel.replace(numMatch[0], '');
+    }
+    qualityLabel = qualityLabel
+      .replace(/زیرنویس|دوبله|فارسی|چسبیده|sub|dub|farsi/gi, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!qualityLabel) qualityLabel = raw;
+
+    const resMatch = qualityLabel.match(/\b(2160p|4K|1080p|720p|480p|360p)\b/i);
+    const resShort = resMatch ? resMatch[1] : '';
+
+    return {
+      key: seasonNum ? `s${seasonNum}` : `other:${raw}`,
+      isTeaser: false,
+      badge: seasonNum ? `S${seasonNum}` : '★',
+      seasonNum,
+      label: qualityLabel,
+      resShort,
+      tag
+    };
+  }
+
+  function groupSeriesSeasons(rawSeasons) {
+    const map = new Map();
+    (rawSeasons || []).forEach((s) => {
+      const episodes = Array.isArray(s.episodes) ? s.episodes : [];
+      if (!episodes.length) return;
+      const meta = parseSeasonEntry(s.name);
+      if (!map.has(meta.key)) {
+        map.set(meta.key, {
+          key: meta.key,
+          isTeaser: meta.isTeaser,
+          badge: meta.badge,
+          seasonNum: meta.seasonNum,
+          qualities: []
+        });
+      }
+      map.get(meta.key).qualities.push({
+        label: meta.label,
+        resShort: meta.resShort,
+        tag: meta.tag,
+        rawName: s.name || '',
+        rank: qualityRank(s.name),
+        episodes
+      });
+    });
+
+    const groups = Array.from(map.values());
+    groups.forEach((g) => {
+      if (!g.isTeaser) {
+        g.qualities.sort((a, b) => b.rank - a.rank);
+      }
+    });
+    groups.sort((a, b) => {
+      if (a.isTeaser && !b.isTeaser) return -1;
+      if (!a.isTeaser && b.isTeaser) return 1;
+      return (a.seasonNum || 999) - (b.seasonNum || 999);
+    });
+    return groups;
+  }
+
+  function parseEpisodeDisplay(epName, isTeaser) {
+    const raw = String(epName || '').trim();
+    if (isTeaser || /تیزر|teaser|trailer/i.test(raw)) {
+      return { num: 'PV', label: wt('officialTeaser'), isFinale: false };
+    }
+    const isFinale = /پایان\s*فصل|finale|end/i.test(raw);
+    const cleaned = raw.replace(/پایان\s*فصل|finale/gi, '').trim();
+    const numMatch = cleaned.match(/(\d+)/);
+    const num = numMatch ? String(parseInt(numMatch[1], 10)).padStart(2, '0') : '•';
+    const label = cleaned ? `${wt('episode')} ${cleaned}` : wt('download');
+    return { num, label, isFinale };
   }
 
   function loadStoredLang(cb) {
@@ -649,6 +773,266 @@
         border-radius: 999px;
         direction: ltr;
       }
+      .fm-sec-hint {
+        font-size: 10px;
+        color: #94a3b8;
+        white-space: nowrap;
+      }
+      .fm-acc-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .fm-acc-item {
+        background: rgba(30, 41, 59, 0.42);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 13px;
+        overflow: hidden;
+        transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+      }
+      .fm-acc-item:hover {
+        border-color: rgba(245, 158, 11, 0.32);
+      }
+      .fm-acc-item.is-open {
+        background: rgba(15, 23, 42, 0.92);
+        border-color: rgba(245, 158, 11, 0.5);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      }
+      .fm-acc-head {
+        width: 100%;
+        border: none;
+        background: transparent;
+        color: #f8fafc;
+        padding: 10px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        cursor: pointer;
+        text-align: inherit;
+        font-family: inherit;
+      }
+      .fm-acc-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+      .fm-s-badge {
+        min-width: 34px;
+        height: 28px;
+        border-radius: 8px;
+        padding: 0 7px;
+        background: rgba(245, 158, 11, 0.14);
+        border: 1px solid rgba(245, 158, 11, 0.3);
+        color: #fbbf24;
+        font-family: "Inter", sans-serif;
+        font-size: 11px;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        direction: ltr;
+        flex-shrink: 0;
+        transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+      }
+      .fm-acc-item.is-open .fm-s-badge {
+        background: #f59e0b;
+        color: #020617;
+        border-color: #f59e0b;
+      }
+      .fm-s-badge.is-teaser {
+        background: rgba(56, 189, 248, 0.12);
+        border-color: rgba(56, 189, 248, 0.3);
+        color: #7dd3fc;
+      }
+      .fm-acc-item.is-open .fm-s-badge.is-teaser {
+        background: #38bdf8;
+        color: #020617;
+        border-color: #38bdf8;
+      }
+      .fm-s-info {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        gap: 2px;
+      }
+      .fm-s-title {
+        font-size: 12.5px;
+        font-weight: 800;
+        color: #f8fafc;
+        line-height: 1.25;
+      }
+      .fm-s-meta {
+        font-size: 10.5px;
+        color: #94a3b8;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .fm-acc-chev {
+        color: #94a3b8;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: transform 0.2s ease, color 0.18s ease;
+      }
+      .fm-acc-item.is-open .fm-acc-chev {
+        color: #fbbf24;
+        transform: rotate(180deg);
+      }
+      .fm-acc-body {
+        display: none;
+        padding: 0 11px 11px;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      .fm-acc-item.is-open .fm-acc-body {
+        display: block;
+      }
+      .fm-q-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 10px 0 9px;
+      }
+      .fm-q-tab {
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(30, 41, 59, 0.72);
+        color: #cbd5e1;
+        border-radius: 8px;
+        padding: 5px 9px;
+        font-family: inherit;
+        font-size: 10.5px;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        transition: all 0.15s ease;
+      }
+      .fm-q-tab:hover {
+        border-color: rgba(245, 158, 11, 0.5);
+        color: #f8fafc;
+      }
+      .fm-q-tab.active {
+        background: #f59e0b;
+        border-color: #f59e0b;
+        color: #020617;
+      }
+      .fm-q-res {
+        direction: ltr;
+        font-family: "Inter", sans-serif;
+        font-weight: 800;
+      }
+      .fm-q-tag {
+        font-size: 9px;
+        font-weight: 700;
+        opacity: 0.82;
+        padding-inline-start: 5px;
+        border-inline-start: 1px solid rgba(255, 255, 255, 0.2);
+      }
+      .fm-q-tab.active .fm-q-tag {
+        border-inline-start-color: rgba(2, 6, 23, 0.28);
+      }
+      .fm-ep-panel {
+        display: none;
+      }
+      .fm-ep-panel.active {
+        display: block;
+      }
+      .fm-ep-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+      }
+      .fm-ep-grid.single {
+        grid-template-columns: 1fr;
+      }
+      .fm-ep-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 7px;
+        padding: 8px 9px;
+        border-radius: 10px;
+        background: rgba(30, 41, 59, 0.56);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        color: #f1f5f9;
+        text-decoration: none;
+        transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+        min-width: 0;
+      }
+      .fm-ep-card:hover {
+        border-color: rgba(245, 158, 11, 0.65);
+        background: rgba(30, 41, 59, 0.88);
+        transform: translateY(-1px);
+      }
+      .fm-ep-card.is-finale {
+        border-color: rgba(245, 158, 11, 0.42);
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(30, 41, 59, 0.64));
+      }
+      .fm-ep-main {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        flex: 1;
+      }
+      .fm-ep-num {
+        min-width: 25px;
+        height: 24px;
+        padding: 0 5px;
+        border-radius: 7px;
+        background: rgba(2, 6, 23, 0.72);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        font-family: "Inter", sans-serif;
+        font-size: 10.5px;
+        font-weight: 800;
+        color: #e2e8f0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        direction: ltr;
+        flex-shrink: 0;
+      }
+      .fm-ep-card.is-finale .fm-ep-num {
+        color: #fbbf24;
+        border-color: rgba(245, 158, 11, 0.38);
+      }
+      .fm-ep-text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .fm-ep-label {
+        font-size: 11px;
+        font-weight: 700;
+        color: #f8fafc;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .fm-ep-badge {
+        font-size: 9px;
+        font-weight: 800;
+        color: #fbbf24;
+        line-height: 1.25;
+      }
+      .fm-ep-size {
+        font-size: 9.5px;
+        color: #94a3b8;
+        direction: ltr;
+        text-align: start;
+      }
+      .fm-ep-dl {
+        color: #94a3b8;
+        font-size: 12px;
+        flex-shrink: 0;
+      }
+      .fm-ep-card:hover .fm-ep-dl {
+        color: #fbbf24;
+      }
       .fm-tabs {
         display: inline-flex;
         background: rgba(2, 6, 23, 0.72);
@@ -1037,20 +1421,86 @@
       `;
     } else if (isTv && links.directSeasons?.length) {
       linkCount = links.directSeasons.reduce((acc, s) => acc + (s.episodes?.length || 0), 0);
-      directHtml = `
-        <div class="fm-sec-title">${esc(wt('directSeriesTitle'))} <span class="fm-sec-count">${linkCount}</span></div>
-        ${links.directSeasons.map((s) => `
-          <div style="margin-bottom:8px;">
-            <div style="font-size:11px;color:#cbd5e1;margin-bottom:4px;">${esc(s.name)}</div>
-            <div class="fm-pills">
-              ${s.episodes.map((ep) => `
-                <a class="fm-pill" href="${esc(ep.url)}" target="_blank" rel="nofollow noopener noreferrer">
-                  ${esc(ep.name ? `${wt('episode')} ${ep.name}` : wt('download'))}
-                </a>
+      const groupedSeasons = groupSeriesSeasons(links.directSeasons);
+      const realSeasonCount = groupedSeasons.filter((g) => !g.isTeaser).length;
+      const chevronSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+
+      const accItemsHtml = groupedSeasons.map((group, gIdx) => {
+        const defaultQIdx = 0;
+        const maxEpCount = group.qualities.reduce((mx, q) => Math.max(mx, q.episodes.length), 0);
+        const title = group.isTeaser
+          ? wt('teaserTitle')
+          : `${wt('season')} ${group.seasonNum}`;
+        const metaParts = group.isTeaser
+          ? [`${maxEpCount} ${wt('videoUnit')}`, wt('teaserMeta')]
+          : [
+              `${maxEpCount} ${wt('episodesUnit')}`,
+              `${group.qualities.length} ${wt('qualitiesUnit')}`,
+              group.qualities.map((q) => q.resShort).filter(Boolean).slice(0, 3).join(' / ')
+            ].filter(Boolean);
+
+        const qTabsHtml = !group.isTeaser && group.qualities.length > 0
+          ? `<div class="fm-q-tabs" role="tablist">
+              ${group.qualities.map((q, qIdx) => `
+                <button class="fm-q-tab ${qIdx === defaultQIdx ? 'active' : ''}" type="button" role="tab" aria-selected="${qIdx === defaultQIdx ? 'true' : 'false'}" data-group="${gIdx}" data-qidx="${qIdx}">
+                  <span class="fm-q-res">${esc(q.label)}</span>
+                  ${q.tag ? `<span class="fm-q-tag">${esc(q.tag)}</span>` : ''}
+                </button>
               `).join('')}
+            </div>`
+          : '';
+
+        const panelsHtml = group.qualities.map((q, qIdx) => {
+          const single = q.episodes.length === 1;
+          return `
+            <div class="fm-ep-panel ${qIdx === defaultQIdx ? 'active' : ''}" data-group="${gIdx}" data-qidx="${qIdx}" style="${group.isTeaser ? 'padding-top:10px;' : ''}">
+              <div class="fm-ep-grid ${single ? 'single' : ''}">
+                ${q.episodes.map((ep) => {
+                  const info = parseEpisodeDisplay(ep.name, group.isTeaser);
+                  return `
+                    <a class="fm-ep-card ${info.isFinale ? 'is-finale' : ''}" href="${esc(ep.url)}" target="_blank" rel="nofollow noopener noreferrer">
+                      <span class="fm-ep-main">
+                        <span class="fm-ep-num">${esc(info.num)}</span>
+                        <span class="fm-ep-text">
+                          <span class="fm-ep-label">${esc(info.label)}</span>
+                          ${info.isFinale ? `<span class="fm-ep-badge">${esc(wt('finale'))}</span>` : (ep.size ? `<span class="fm-ep-size">${esc(ep.size)}</span>` : '')}
+                        </span>
+                      </span>
+                      <span class="fm-ep-dl" aria-hidden="true">↓</span>
+                    </a>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="fm-acc-item" data-acc-group="${gIdx}">
+            <button class="fm-acc-head" type="button" aria-expanded="false">
+              <span class="fm-acc-left">
+                <span class="fm-s-badge ${group.isTeaser ? 'is-teaser' : ''}">${esc(group.badge)}</span>
+                <span class="fm-s-info">
+                  <span class="fm-s-title">${esc(title)}</span>
+                  <span class="fm-s-meta">${esc(metaParts.join(' · '))}</span>
+                </span>
+              </span>
+              <span class="fm-acc-chev">${chevronSvg}</span>
+            </button>
+            <div class="fm-acc-body">
+              ${qTabsHtml}
+              ${panelsHtml}
             </div>
           </div>
-        `).join('')}
+        `;
+      }).join('');
+
+      directHtml = `
+        <div class="fm-sec-bar">
+          <div class="fm-sec-title">${esc(wt('directSeriesTitle'))} <span class="fm-sec-count">${linkCount}</span></div>
+          <span class="fm-sec-hint">${realSeasonCount ? `${realSeasonCount} ${esc(wt('seasonsUnit'))} · ` : ''}${esc(wt('tapToExpand'))}</span>
+        </div>
+        <div class="fm-acc-list">${accItemsHtml}</div>
       `;
     } else {
       directHtml = `
@@ -1078,18 +1528,32 @@
         </div>
       `;
     } else if (isTv && links.mirrors?.length) {
+      const mirrorChevron = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
       mirrorHtml = `
         <div class="fm-sec-title">${esc(wt('mirrorsSeriesTitle'))}</div>
-        ${links.mirrors.slice(0, 4).map((s) => `
-          <div style="margin-bottom:6px;">
-            <div style="font-size:11px;color:#cbd5e1;">${esc(wt('season'))} ${s.season}</div>
-            <div class="fm-pills">
-              ${s.links.map((l) => `
-                <a class="fm-pill" href="${esc(l.url)}" target="_blank" rel="nofollow noopener noreferrer">${esc(l.label)}</a>
-              `).join('')}
+        <div class="fm-acc-list">
+          ${links.mirrors.slice(0, 6).map((s) => `
+            <div class="fm-acc-item">
+              <button class="fm-acc-head" type="button" aria-expanded="false">
+                <span class="fm-acc-left">
+                  <span class="fm-s-badge">S${esc(s.season)}</span>
+                  <span class="fm-s-info">
+                    <span class="fm-s-title">${esc(wt('season'))} ${esc(s.season)}</span>
+                    <span class="fm-s-meta">${esc(s.links.length)} ${esc(wt('qualitiesUnit'))}</span>
+                  </span>
+                </span>
+                <span class="fm-acc-chev">${mirrorChevron}</span>
+              </button>
+              <div class="fm-acc-body" style="padding-top:10px;">
+                <div class="fm-pills">
+                  ${s.links.map((l) => `
+                    <a class="fm-pill" href="${esc(l.url)}" target="_blank" rel="nofollow noopener noreferrer">${esc(l.label)}</a>
+                  `).join('')}
+                </div>
+              </div>
             </div>
-          </div>
-        `).join('')}
+          `).join('')}
+        </div>
       `;
     }
 
@@ -1123,6 +1587,33 @@
       tab.addEventListener('click', () => {
         activeFilter = tab.dataset.filter || 'all';
         renderResult(contentEl, res);
+      });
+    });
+
+    contentEl.querySelectorAll('.fm-acc-head').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const item = btn.closest('.fm-acc-item');
+        if (!item) return;
+        const willOpen = !item.classList.contains('is-open');
+        item.classList.toggle('is-open', willOpen);
+        btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      });
+    });
+
+    contentEl.querySelectorAll('.fm-q-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const gIdx = tab.dataset.group;
+        const qIdx = tab.dataset.qidx;
+        const item = tab.closest('.fm-acc-item');
+        if (!item) return;
+        item.querySelectorAll(`.fm-q-tab[data-group="${gIdx}"]`).forEach((t) => {
+          const active = t.dataset.qidx === qIdx;
+          t.classList.toggle('active', active);
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        item.querySelectorAll(`.fm-ep-panel[data-group="${gIdx}"]`).forEach((p) => {
+          p.classList.toggle('active', p.dataset.qidx === qIdx);
+        });
       });
     });
 
