@@ -3,6 +3,7 @@
 
   const api = window.FreeMovieExtApi;
   let currentLang = 'fa';
+  let newTabEnabled = true;
   let searchMode = 'freemovie';
   let activeTab = 'movies';
   const cache = { movies: null, tv: null, animations: null };
@@ -29,7 +30,9 @@
       tabAnim: 'انیمیشن',
       loading: 'در حال بارگذاری...',
       noData: 'اطلاعات در دسترس نیست.',
-      searchErr: 'خطا در جستجو.'
+      searchErr: 'خطا در جستجو.',
+      ntDisable: 'غیرفعال کردن تب جدید',
+      ntEnable: 'نمایش در تب جدید'
     },
     en: {
       dir: 'ltr',
@@ -52,7 +55,9 @@
       tabAnim: 'Animation',
       loading: 'Loading...',
       noData: 'Data not available.',
-      searchErr: 'Search failed.'
+      searchErr: 'Search failed.',
+      ntDisable: 'Disable New Tab',
+      ntEnable: 'Enable on New Tab'
     }
   };
 
@@ -109,8 +114,16 @@
     document.getElementById('tabMovies').textContent = t('tabMovies');
     document.getElementById('tabTv').textContent = t('tabTv');
     document.getElementById('tabAnim').textContent = t('tabAnim');
+    updateNewTabToggleLabel();
     applySearchMode(searchMode);
     updateClockAndDate();
+  }
+
+  function updateNewTabToggleLabel() {
+    const btn = document.getElementById('ntToggleBtn');
+    if (!btn) return;
+    btn.textContent = newTabEnabled ? t('ntDisable') : t('ntEnable');
+    btn.classList.toggle('is-disabled-mode', !newTabEnabled);
   }
 
   function renderCards(container, items, fallbackType) {
@@ -227,7 +240,19 @@
   document.getElementById('ntLangFa').addEventListener('click', () => switchLang('fa'));
   document.getElementById('ntLangEn').addEventListener('click', () => switchLang('en'));
 
-  chrome.storage.local.get('userLang', (res) => {
+  const ntToggleBtn = document.getElementById('ntToggleBtn');
+  if (ntToggleBtn) {
+    ntToggleBtn.addEventListener('click', () => {
+      const next = !newTabEnabled;
+      chrome.storage.local.set({ newTabEnabled: next }, () => {
+        newTabEnabled = next;
+        updateNewTabToggleLabel();
+      });
+    });
+  }
+
+  chrome.storage.local.get(['userLang', 'newTabEnabled'], (res) => {
+    newTabEnabled = !res || res.newTabEnabled !== false;
     applyLang(res && res.userLang === 'en' ? 'en' : 'fa');
     setInterval(updateClockAndDate, 15000);
     loadTab('movies');

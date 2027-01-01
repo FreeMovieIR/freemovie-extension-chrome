@@ -13,13 +13,41 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l15 8-15 8V4z"/></svg>
       </div>
       <strong id="brandName" class="fm-pop-title">فیری مووی</strong>
-      <span class="fm-ver-badge">v2.7.0</span>
+      <span class="fm-ver-badge">v2.8.0</span>
     </a>
-    <div class="fm-pop-lang" role="group" aria-label="Language">
-      <button id="langFaBtn" class="fm-pop-lang-btn active" data-lang="fa" type="button">فارسی</button>
-      <button id="langEnBtn" class="fm-pop-lang-btn" data-lang="en" type="button">EN</button>
+    <div class="fm-pop-header-right">
+      <button id="settingsToggleBtn" class="fm-pop-icon-btn" type="button" aria-label="Settings" aria-expanded="false" aria-controls="settingsPanel" title="Settings">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0A1.65 1.65 0 0 0 9 3.09V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+      <div class="fm-pop-lang" role="group" aria-label="Language">
+        <button id="langFaBtn" class="fm-pop-lang-btn active" data-lang="fa" type="button">فارسی</button>
+        <button id="langEnBtn" class="fm-pop-lang-btn" data-lang="en" type="button">EN</button>
+      </div>
     </div>
   </header>
+
+  <section id="settingsPanel" class="fm-settings-drawer hidden" aria-label="Extension Settings">
+    <div class="fm-settings-head">
+      <span id="settingsTitle" class="fm-settings-title">تنظیمات افزونه</span>
+      <button id="settingsCloseBtn" class="fm-settings-close" type="button">بستن</button>
+    </div>
+    <div class="fm-setting-row">
+      <div class="fm-setting-copy">
+        <span id="newTabSettingLabel" class="fm-setting-label">صفحه تب جدید فیری مووی</span>
+        <span id="newTabSettingDesc" class="fm-setting-desc">نمایش فیری مووی هنگام باز کردن تب جدید (پیش‌فرض فعال است).</span>
+      </div>
+      <button id="newTabToggle" class="fm-switch is-on" type="button" role="switch" aria-checked="true" aria-labelledby="newTabSettingLabel">
+        <span class="fm-switch-thumb"></span>
+      </button>
+    </div>
+    <div id="newTabStatusPill" class="fm-setting-status is-on">
+      <span class="fm-setting-dot"></span>
+      <span id="newTabStatusText">فعال — هر زمان می‌توانید برای بازگشت به تب پیش‌فرض مرورگر خاموش کنید</span>
+    </div>
+    <div id="newTabSettingHint" class="fm-setting-hint">
+      در صورت غیرفعال بودن، تب جدید مرورگر بدون تغییر باز می‌شود. همچنان می‌توانید از دکمه تب جدید در پایین پاپ‌آپ استفاده کنید.
+    </div>
+  </section>
 
   <main class="popup-main">
     <a id="updateBanner" class="fm-update-banner hidden" href="https://github.com/FreeMovieIR/freemovie-extension-chrome/releases/latest" target="_blank" rel="noopener noreferrer">
@@ -29,7 +57,7 @@
     <section id="tabBanner" class="fm-det-card hidden">
       <div class="fm-det-top">
         <span class="fm-det-src"><span class="fm-det-dot"></span><span id="detStatusText">تشخیص در تب فعال</span></span>
-        <span id="detSitesText" class="fm-det-sites">۱۴۱ سایت</span>
+        <span id="detSitesText" class="fm-det-sites">۱۴۲ سایت</span>
       </div>
       <div class="fm-det-main">
         <img id="detPoster" class="fm-det-poster hidden" src="" alt="">

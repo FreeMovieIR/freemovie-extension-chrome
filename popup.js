@@ -3,6 +3,7 @@
 
   const api = window.FreeMovieExtApi;
   let currentLang = 'fa';
+  let newTabEnabled = true;
   let detectedTabTitle = '';
   let detectedSiteMedia = null;
   let resolvedTabUrl = 'https://freemovieir.github.io';
@@ -12,7 +13,7 @@
       dir: 'rtl',
       brand: 'فیری مووی',
       detStatus: 'تشخیص در تب فعال',
-      detSites: '۱۴۱ سایت',
+      detSites: '۱۴۲ سایت',
       tabExtractBtn: 'دریافت لینک‌های مستقیم',
       openSiteBtn: 'مشاهده در سایت',
       searchPlaceholder: 'جستجوی فیلم یا سریال...',
@@ -30,6 +31,14 @@
       updateBtn: 'دانلود',
       noData: 'خطا در دریافت اطلاعات.',
       noResults: 'نتیجه‌ای یافت نشد.',
+      settingsBtnTitle: 'تنظیمات',
+      settingsTitle: 'تنظیمات افزونه',
+      settingsDone: 'بستن',
+      newTabSettingLabel: 'صفحه تب جدید فیری مووی',
+      newTabSettingDesc: 'نمایش فیری مووی هنگام باز کردن تب جدید (پیش‌فرض فعال است).',
+      newTabStatusOn: 'فعال — هر زمان می‌توانید برای بازگشت به تب پیش‌فرض مرورگر خاموش کنید',
+      newTabStatusOff: 'غیرفعال — تب جدید با صفحه پیش‌فرض مرورگر باز می‌شود',
+      newTabSettingHint: 'در صورت غیرفعال بودن، تب جدید مرورگر بدون تغییر باز می‌شود. همچنان می‌توانید از دکمه تب جدید در پایین پاپ‌آپ استفاده کنید.',
       movie: 'MOVIE',
       tv: 'SERIES'
     },
@@ -37,7 +46,7 @@
       dir: 'ltr',
       brand: 'FreeMovie',
       detStatus: 'Detected on Active Tab',
-      detSites: 'IMDb · 141 Sites',
+      detSites: 'IMDb · 142 Sites',
       tabExtractBtn: 'Get Direct Links',
       openSiteBtn: 'Open Site',
       searchPlaceholder: 'Search movie or series...',
@@ -55,6 +64,14 @@
       updateBtn: 'Download',
       noData: 'Failed to load data.',
       noResults: 'No results found.',
+      settingsBtnTitle: 'Settings',
+      settingsTitle: 'Extension Settings',
+      settingsDone: 'Done',
+      newTabSettingLabel: 'FreeMovie New Tab Page',
+      newTabSettingDesc: 'Show FreeMovie when opening a new browser tab (enabled by default).',
+      newTabStatusOn: 'Active — disable anytime to restore your browser default New Tab',
+      newTabStatusOff: 'Disabled — opening a new tab uses your browser default',
+      newTabSettingHint: 'When disabled, opening a new tab keeps your native browser New Tab page untouched. You can still open FreeMovie New Tab from the footer button below.',
       movie: 'MOVIE',
       tv: 'SERIES'
     }
@@ -85,6 +102,34 @@
     document.getElementById('footerWebLink').textContent = t('webCatalog');
     document.getElementById('footerNewTabBtn').textContent = t('newTab');
     document.getElementById('popupSyncNote').textContent = t('syncNote');
+    const settingsBtn = document.getElementById('settingsToggleBtn');
+    if (settingsBtn) {
+      settingsBtn.title = t('settingsBtnTitle');
+      settingsBtn.setAttribute('aria-label', t('settingsBtnTitle'));
+    }
+    document.getElementById('settingsTitle').textContent = t('settingsTitle');
+    document.getElementById('settingsCloseBtn').textContent = t('settingsDone');
+    document.getElementById('newTabSettingLabel').textContent = t('newTabSettingLabel');
+    document.getElementById('newTabSettingDesc').textContent = t('newTabSettingDesc');
+    document.getElementById('newTabSettingHint').textContent = t('newTabSettingHint');
+    applyNewTabToggleUI(newTabEnabled);
+  }
+
+  function applyNewTabToggleUI(enabled) {
+    newTabEnabled = enabled !== false;
+    const toggle = document.getElementById('newTabToggle');
+    const statusPill = document.getElementById('newTabStatusPill');
+    const statusText = document.getElementById('newTabStatusText');
+    if (toggle) {
+      toggle.classList.toggle('is-on', newTabEnabled);
+      toggle.setAttribute('aria-checked', newTabEnabled ? 'true' : 'false');
+    }
+    if (statusPill) {
+      statusPill.classList.toggle('is-on', newTabEnabled);
+    }
+    if (statusText) {
+      statusText.textContent = newTabEnabled ? t('newTabStatusOn') : t('newTabStatusOff');
+    }
   }
 
   function renderCards(container, items, fallbackType) {
@@ -166,55 +211,105 @@
     document.getElementById('tabBanner').classList.remove('hidden');
   }
 
+  function parseMediaFromUrl(rawUrl, rawTitle) {
+    try {
+      const u = new URL(String(rawUrl || ''));
+      const path = u.pathname.replace(/\/+$/, '');
+      if (!path || /^\/(page|category|tag|genre|genres|search|blog|news|contact|about|login|register|account)(\/|$)/i.test(path)) {
+        return null;
+      }
+      const segments = path.split('/').filter(Boolean);
+      const lastRaw = decodeURIComponent(segments[segments.length - 1] || '')
+        .replace(/\.(html|php)$/i, '')
+        .replace(/^(download-|film-|movie-|series-|serial-)/i, '');
+      const slugText = lastRaw
+        .replace(/[-_]+/g, ' ')
+        .replace(/\b(19\d{2}|20[0-3]\d|farsi|dubbed|sub|subtitle|sansor|uncensored|bluray|web-dl|1080p|720p|480p)\b/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      const imdbMatch = String(rawUrl || '').match(/\/title\/(tt\d{5,10})/i);
+      const imdbId = imdbMatch ? imdbMatch[1].toLowerCase() : '';
+      const combined = `${path} ${rawTitle || ''}`;
+      const type = /\/series|\/tv|\/serial|سریال|مینی\s*سریال|فصل\s*\d+|season\s*\d+/i.test(combined)
+        ? 'tv'
+        : (/\/movie|\/film|فیلم|انیمیشن/i.test(combined) ? 'movie' : '');
+      const year = api.extractYear(lastRaw) || api.extractYear(rawTitle || '');
+      const cleanedTitle = api.cleanPageTitle(rawTitle || '');
+      const originalTitle = (api.extractEnglishSegment ? api.extractEnglishSegment(cleanedTitle) : '')
+        || (api.extractEnglishSegment ? api.extractEnglishSegment(slugText) : '')
+        || '';
+
+      if (!imdbId && !originalTitle && !type && !year) return null;
+      return {
+        imdbId,
+        title: cleanedTitle || originalTitle || slugText,
+        originalTitle: originalTitle || cleanedTitle,
+        year,
+        type,
+        pageUrl: rawUrl
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  function applyDetectedMediaCard(media) {
+    detectedSiteMedia = media;
+    const label = media.originalTitle || media.title || media.imdbId;
+    if (!label) return false;
+    detectedTabTitle = label;
+    const meta = [
+      media.year,
+      media.type === 'tv' ? 'Series' : (media.type === 'movie' ? 'Movie' : ''),
+      media.imdbId
+    ];
+    showTabBanner(label, meta, '', '');
+    // Enrich card with English poster & rating in background
+    api.resolveMedia({ ...media, lang: currentLang })
+      .then((resolved) => {
+        if (!resolved || !resolved.details) return;
+        const d = resolved.details;
+        const enTitle = api.englishTitle ? api.englishTitle(d) : label;
+        const year = (d.release_date || d.first_air_date || media.year || '').slice(0, 4);
+        const rating = d.vote_average ? `${Number(d.vote_average).toFixed(1)} / 10` : '';
+        const posterPath = api.englishPosterPath ? api.englishPosterPath(d) : d.poster_path;
+        const siteUrl = api.getSitePageUrl({ type: resolved.type, id: resolved.id });
+        showTabBanner(enTitle, [year, resolved.type === 'tv' ? 'Series' : 'Movie', rating], posterPath, siteUrl);
+      })
+      .catch(() => {});
+    return true;
+  }
+
   function detectActiveTabTitle() {
     if (!chrome.tabs || !chrome.tabs.query) return;
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
       const tab = tabs && tabs[0];
       if (!tab || /^chrome|^edge|^about:|^moz-extension:|^firefox:/i.test(tab.url || '')) return;
 
+      const handleFallback = () => {
+        const urlMedia = parseMediaFromUrl(tab.url, tab.title);
+        if (urlMedia && applyDetectedMediaCard(urlMedia)) return;
+        if (tab.title) {
+          const cleaned = api.cleanPageTitle(tab.title);
+          if (cleaned && cleaned.length >= 2 && cleaned.length <= 90) {
+            detectedTabTitle = cleaned;
+            showTabBanner(cleaned, ['Web Page'], '', '');
+          }
+        }
+      };
+
       if (tab.id && chrome.tabs.sendMessage) {
         chrome.tabs.sendMessage(tab.id, { action: 'getDetectedMedia' }, (res) => {
-          if (!chrome.runtime.lastError && res && res.ok && res.data) {
-            detectedSiteMedia = res.data;
-            const label = res.data.originalTitle || res.data.title || res.data.imdbId;
-            if (label) {
-              detectedTabTitle = label;
-              const meta = [res.data.year, res.data.type === 'tv' ? 'Series' : 'Movie', res.data.imdbId];
-              showTabBanner(label, meta, '', '');
-              // Enrich card with English poster & rating in background
-              api.resolveMedia({ ...res.data, lang: currentLang })
-                .then((resolved) => {
-                  if (!resolved || !resolved.details) return;
-                  const d = resolved.details;
-                  const enTitle = api.englishTitle ? api.englishTitle(d) : label;
-                  const year = (d.release_date || d.first_air_date || res.data.year || '').slice(0, 4);
-                  const rating = d.vote_average ? `${Number(d.vote_average).toFixed(1)} / 10` : '';
-                  const posterPath = api.englishPosterPath ? api.englishPosterPath(d) : d.poster_path;
-                  const siteUrl = api.getSitePageUrl({ type: resolved.type, id: resolved.id });
-                  showTabBanner(enTitle, [year, resolved.type === 'tv' ? 'Series' : 'Movie', rating], posterPath, siteUrl);
-                })
-                .catch(() => {});
-              return;
-            }
+          if (!chrome.runtime.lastError && res && res.ok && res.data && applyDetectedMediaCard(res.data)) {
+            return;
           }
-          if (tab.title) {
-            const cleaned = api.cleanPageTitle(tab.title);
-            if (cleaned && cleaned.length >= 2 && cleaned.length <= 90) {
-              detectedTabTitle = cleaned;
-              showTabBanner(cleaned, ['Web Page'], '', '');
-            }
-          }
+          handleFallback();
         });
         return;
       }
 
-      if (tab.title) {
-        const cleaned = api.cleanPageTitle(tab.title);
-        if (cleaned && cleaned.length >= 2 && cleaned.length <= 90) {
-          detectedTabTitle = cleaned;
-          showTabBanner(cleaned, ['Web Page'], '', '');
-        }
-      }
+      handleFallback();
     });
   }
 
@@ -280,6 +375,33 @@
     chrome.tabs.create({ url: chrome.runtime.getURL('newtab.html') });
   });
 
+  function setSettingsOpen(open) {
+    const panel = document.getElementById('settingsPanel');
+    const btn = document.getElementById('settingsToggleBtn');
+    const main = document.querySelector('.popup-main');
+    if (!panel || !btn) return;
+    panel.classList.toggle('hidden', !open);
+    btn.classList.toggle('active', open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (main) main.classList.toggle('is-dimmed', open);
+  }
+
+  document.getElementById('settingsToggleBtn').addEventListener('click', () => {
+    const panel = document.getElementById('settingsPanel');
+    setSettingsOpen(panel.classList.contains('hidden'));
+  });
+
+  document.getElementById('settingsCloseBtn').addEventListener('click', () => {
+    setSettingsOpen(false);
+  });
+
+  document.getElementById('newTabToggle').addEventListener('click', () => {
+    const next = !newTabEnabled;
+    chrome.storage.local.set({ newTabEnabled: next }, () => {
+      applyNewTabToggleUI(next);
+    });
+  });
+
   function renderUpdateBanner() {
     chrome.storage.local.get('updateInfo', (res) => {
       const info = res && res.updateInfo;
@@ -292,8 +414,9 @@
     });
   }
 
-  chrome.storage.local.get('userLang', (result) => {
+  chrome.storage.local.get(['userLang', 'newTabEnabled'], (result) => {
     const lang = result.userLang === 'en' ? 'en' : 'fa';
+    newTabEnabled = result.newTabEnabled !== false;
     applyLang(lang);
     loadLatest();
     detectActiveTabTitle();

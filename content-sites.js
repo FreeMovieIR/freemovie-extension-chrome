@@ -157,9 +157,9 @@
   }
 
   const NOISE_RE = [
-    /\s*[-|–—:]\s*(IMDb|Rotten Tomatoes|TMDb|The Movie Database|Metacritic|Letterboxd|Netflix|Prime Video|Disney\+|Max|Hulu|Apple TV\+?|Paramount\+|Peacock|Crunchyroll|MUBI|Zarfilm.*|زرفیلم.*|زر فیلم.*|Zhomis.*|ژومیس.*|DigiMoviez.*|دیجی موویز.*|Filmo.*|فیلمو.*|FilmParsi.*|فیلم پارسی.*|MovieSho.*|مووی شو.*|MovieLandz.*|مووی لندز.*|UpTVs.*|آپ تی وی.*|Filimo.*|فیلیمو.*|Namava.*|نماوا.*|Filmnet.*|فیلم‌?نت.*|Sheyda.*|شیدا.*|GapFilm.*|گپ‌?فیلم.*|Tamashakhoneh.*|تماشاخونه.*|Lenz.*|لنز.*|Telewebion.*|تلوبیون.*|Hashure.*|هاشور.*|30nama.*|۳۰نما.*|30نما.*|AvaMovie.*|آوامووی.*|AlmasMovie.*|الماس مووی.*|MoboMovies.*|موبوموویز.*|ValaMovie.*|والامووی.*|KingMovie.*|کینگ مووی.*|Film2Movie.*|فیلم تو مووی.*|Bia2Movies.*|بیا تو موویز.*|DonyayeSerial.*|دنیای سریال.*|NightMovie.*|نایت مووی.*|HexDownload.*|هگز دانلود.*|SalamDL.*|سلام دانلود.*|MovieKade.*|مووی کده.*|TinyMoviez.*|تاینی موویز.*|FazFilm.*|فازفیلم.*|FilmBan.*|فیلم‌?بان.*|TakMovie.*|تک مووی.*|MyMoviz.*|مای موویز.*|Movie-?Chi.*|مووی چی.*|9Movie.*|BoxMovie.*|باکس مووی.*|BankMoviez.*|بانک موویز.*|FamilyMovie.*|فمیلی مووی.*|NovaMovie.*|نوا مووی.*|BolbolKhaan.*|بلبل خان.*|Maviz.*|ماویز.*|KhaneCinema.*|خانه سینما.*|StreamWide.*|KargadanMovie.*|کرگدن مووی.*|F2Medi.*|Cinema-?Tika.*|سینما تیکا.*|SarvNema.*|سرونما.*|HydraHD.*|FlyStream.*|HexDL.*|UpMedia.*|DLRoozane.*|Doostihaa.*|دوستی‌ها.*|EmpireBestTV.*|FilmKio.*|فیلمکیو.*|GolchinDL.*|گلچین دانلود.*|iMovies-?DL.*|AnimeBin.*|FilmAz.*|FilmYar.*|DarkNama.*|CinemaFreak.*|MerciMovie.*|MiraMovie.*|UncutMovie.*|ShowFilix.*|BamaBin.*|Limo\.?Film.*|FardaDL.*|BCMovie.*|BlueMovie.*|LianMovie.*|FilmKade.*|FilmZi.*|ZardFilm.*|Cineby.*|ZedMovie.*|JustWatch.*|Trakt.*|Simkl.*|TV Time.*|Serializd.*|MyAnimeList.*|AniList.*|Plex.*|Tubi.*|Pluto TV.*|Kanopy.*|Viki.*|HIDIVE.*|Shudder.*|Criterion.*|AllMovie.*|AlloCiné.*|Filmweb.*|Kinopoisk.*|SensCritique.*|Box Office Mojo.*|TVI.*).*$/i,
+    /\s*[-|–—:]\s*(IMDb|Rotten Tomatoes|TMDb|The Movie Database|Metacritic|Letterboxd|Netflix|Prime Video|Disney\+|Max|Hulu|Apple TV\+?|Paramount\+|Peacock|Crunchyroll|MUBI|Zarfilm.*|زرفیلم.*|زر فیلم.*|Zhomis.*|ژومیس.*|DigiMoviez.*|دیجی موویز.*|Filmo.*|فیلمو.*|FilmParsi.*|فیلم پارسی.*|MovieSho.*|مووی شو.*|MovieLandz.*|مووی لندز.*|UpTVs.*|آپ تی وی.*|Filimo.*|فیلیمو.*|Namava.*|نماوا.*|Filmnet.*|فیلم‌?نت.*|Sheyda.*|شیدا.*|GapFilm.*|گپ‌?فیلم.*|Tamashakhoneh.*|تماشاخونه.*|Lenz.*|لنز.*|Telewebion.*|تلوبیون.*|Hashure.*|هاشور.*|30nama.*|۳۰نما.*|30نما.*|AvaMovie.*|آوامووی.*|AlmasMovie.*|الماس مووی.*|MoboMovies.*|موبوموویز.*|ValaMovie.*|والامووی.*|KingMovie.*|کینگ مووی.*|Film2Movie.*|فیلم تو مووی.*|Bia2Movies.*|بیا تو موویز.*|DonyayeSerial.*|دنیای سریال.*|NightMovie.*|نایت مووی.*|HexDownload.*|هگز دانلود.*|SalamDL.*|سلام دانلود.*|MovieKade.*|مووی کده.*|TinyMoviez.*|تاینی موویز.*|FazFilm.*|فازفیلم.*|FilmBan.*|فیلم‌?بان.*|TakMovie.*|تک مووی.*|MyMoviz.*|مای موویز.*|Movie-?Chi.*|مووی چی.*|9Movie.*|BoxMovie.*|باکس مووی.*|BankMoviez.*|بانک موویز.*|FamilyMovie.*|فمیلی مووی.*|NovaMovie.*|نوا مووی.*|BolbolKhaan.*|بلبل خان.*|Maviz.*|ماویز.*|KhaneCinema.*|خانه سینما.*|StreamWide.*|KargadanMovie.*|کرگدن مووی.*|F2Medi.*|Cinema-?Tika.*|سینما تیکا.*|SarvNema.*|سرونما.*|HydraHD.*|FlyStream.*|HexDL.*|UpMedia.*|DLRoozane.*|Doostihaa.*|دوستی‌ها.*|EmpireBestTV.*|FilmKio.*|فیلمکیو.*|GolchinDL.*|گلچین دانلود.*|iMovies-?DL.*|AnimeBin.*|FilmAz.*|FilmYar.*|DarkNama.*|CinemaFreak.*|MerciMovie.*|MiraMovie.*|UncutMovie.*|ShowFilix.*|BamaBin.*|Limo\.?Film.*|FardaDL.*|BCMovie.*|BlueMovie.*|LianMovie.*|FilmKade.*|FilmZi.*|ZardFilm.*|Cineby.*|ZedMovie.*|JustWatch.*|Trakt.*|Simkl.*|TV Time.*|Serializd.*|MyAnimeList.*|AniList.*|Plex.*|Tubi.*|Pluto TV.*|Kanopy.*|Viki.*|HIDIVE.*|Shudder.*|Criterion.*|AllMovie.*|AlloCiné.*|Filmweb.*|Kinopoisk.*|SensCritique.*|Box Office Mojo.*|TVI.*|KoreFa.*|Koreefa.*|کره‌?فا.*|کره فا.*).*$/i,
     /\s*\|\s*.*$/,
-    /^(\s*(دانلود|تماشای\s*آنلاین|مشاهده)\s+)?(فیلم|سریال|انیمیشن|مستند|مینی\s*سریال)\s+/i,
+    /^(\s*(دانلود|تماشای\s*آنلاین|مشاهده)\s+)?(فیلم|سریال|انیمیشن|مستند|مینی\s*سریال)\s+((چینی|کره‌ای|کره\s*ای|ژاپنی|تایلندی|تایوانی|ترکی|هندی|آمریکایی|انگلیسی|فرانسوی|آلمانی|ایتالیایی|اسپانیایی|روسی|خارجی|ایرانی|آسیایی)\s+)?/i,
     /\s*((با|همراه\s*با)\s+)?(دانلود\s*(فیلم|سریال|انیمیشن)|تماشای\s*آنلاین|زیرنویس\s*(فارسی|چسبیده)|دوبله\s*فارسی|بدون\s*سانسور|با\s*لینک\s*مستقیم|لینک\s*مستقیم|کیفیت\s*(عالی|خوب|بالا)|نسخه\s*کامل|کامل\s*رایگان|فصل\s*\d+|قسمت\s*\d+).*$/i,
     /\s*\(\s*(?:TV Series|TV Mini Series|Movie|Film)?\s*\d{4}[^)]*\)\s*$/i,
     /\s*\b(1080p|720p|480p|2160p|4K|HDRip|BluRay|WEB-DL|WEBRip|x264|x265|HEVC)\b.*$/i
@@ -289,7 +289,8 @@
     const docTitle = document.title || '';
 
     const rawCombined = `${h1} ${ogTitle} ${docTitle}`;
-    const isMediaText = /دانلود\s*(فیلم|سریال|انیمیشن|مستند)|تماشای\s*آنلاین|series|movie|season|فصل\s*\d+/i.test(rawCombined);
+    const isMediaPath = /\/(series|tv|serial|movie|film)\/[^/]+/i.test(path);
+    const isMediaText = isMediaPath || /دانلود\s*(فیلم|سریال|انیمیشن|مستند)|تماشای\s*آنلاین|series|movie|season|فصل\s*\d+/i.test(rawCombined);
 
     // Skip obvious homepages/archive pages without strong signals
     if (!path && !imdbId && !ld.type) return null;
@@ -299,11 +300,12 @@
     if (!imdbId && !ld.type && !isMediaText) return null;
 
     const slug = detectSlugTitle();
+    const slugEnglish = extractEnglishSegment(slug.title);
     const year = ld.year || extractYear(h1) || extractYear(ogTitle) || extractYear(docTitle) || slug.year;
     const type = ld.type || inferType(rawCombined);
     const primaryRaw = h1 || ogTitle || docTitle;
-    const title = ld.title || cleanTitle(primaryRaw) || slug.title;
-    const originalTitle = ld.originalTitle || extractEnglishSegment(h1) || extractEnglishSegment(ogTitle) || extractEnglishSegment(docTitle) || slug.title;
+    const title = ld.title || cleanTitle(primaryRaw) || slugEnglish || slug.title;
+    const originalTitle = ld.originalTitle || extractEnglishSegment(h1) || extractEnglishSegment(ogTitle) || extractEnglishSegment(docTitle) || slugEnglish || slug.title;
 
     if (!imdbId && !title && !originalTitle) return null;
 

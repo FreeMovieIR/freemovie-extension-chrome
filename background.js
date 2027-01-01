@@ -5,6 +5,51 @@ importScripts('lib/freemovie-api.js');
 const UPDATE_ALARM = 'fm_github_update_check';
 const UPDATE_REPO = 'FreeMovieIR/freemovie-extension-chrome';
 const UPDATE_ASSET = 'freemovie-extension-chrome.zip';
+const NEW_TAB_SETTING_KEY = 'newTabEnabled';
+
+function isBrowserNewTabUrl(rawUrl) {
+  const url = String(rawUrl || '').trim().toLowerCase();
+  if (!url) return false;
+  return (
+    url === 'chrome://newtab/' ||
+    url === 'chrome://newtab' ||
+    url === 'chrome://new-tab-page/' ||
+    url === 'chrome://new-tab-page' ||
+    url === 'edge://newtab/' ||
+    url === 'edge://newtab' ||
+    url === 'brave://newtab/' ||
+    url === 'brave://newtab' ||
+    url === 'opera://startpage/' ||
+    url === 'opera://startpage' ||
+    url === 'vivaldi://newtab/' ||
+    url === 'vivaldi://newtab' ||
+    url === 'about:newtab'
+  );
+}
+
+async function isNewTabOverrideEnabled() {
+  try {
+    const res = await chrome.storage.local.get(NEW_TAB_SETTING_KEY);
+    return res[NEW_TAB_SETTING_KEY] !== false;
+  } catch {
+    return true;
+  }
+}
+
+if (chrome.tabs && chrome.tabs.onCreated) {
+  chrome.tabs.onCreated.addListener(async (tab) => {
+    if (!tab || typeof tab.id !== 'number') return;
+    const targetUrl = tab.pendingUrl || tab.url || '';
+    if (!isBrowserNewTabUrl(targetUrl)) return;
+    const enabled = await isNewTabOverrideEnabled();
+    if (!enabled) return;
+    try {
+      await chrome.tabs.update(tab.id, { url: chrome.runtime.getURL('newtab.html') });
+    } catch {
+      // Ignore closed or restricted tabs
+    }
+  });
+}
 
 function compareSemver(a, b) {
   const pa = String(a || '').replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
@@ -69,12 +114,18 @@ chrome.runtime.onInstalled.addListener(() => {
   if (self.FreeMovieExtApi) {
     self.FreeMovieExtApi.loadConfig().catch(() => {});
   }
+  chrome.storage.local.get(NEW_TAB_SETTING_KEY, (res) => {
+    if (typeof res[NEW_TAB_SETTING_KEY] === 'undefined') {
+      chrome.storage.local.set({ [NEW_TAB_SETTING_KEY]: true });
+    }
+  });
   scheduleUpdateAlarm();
   checkForGithubUpdate();
 });
 
 if (chrome.runtime.onStartup) {
   chrome.runtime.onStartup.addListener(() => {
+    isNewTabOverrideEnabled();
     scheduleUpdateAlarm();
     checkForGithubUpdate();
   });

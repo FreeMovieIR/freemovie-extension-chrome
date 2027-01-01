@@ -1,13 +1,14 @@
 {
   "manifest_version": 3,
   "name": "FreeMovie — Download Links & Discovery",
-  "version": "2.7.0",
+  "version": "2.8.0",
   "description": "Detect movies/series on Iranian & international sites, browse latest releases, and fetch direct download links powered by freemovieir.github.io.",
   "permissions": [
     "activeTab",
     "storage",
     "scripting",
-    "alarms"
+    "alarms",
+    "tabs"
   ],
   "host_permissions": [
     "https://freemovieir.github.io/*",
@@ -164,7 +165,8 @@
         "*://*.moviesanywhere.com/*",
         "*://*.fandango.com/*",
         "*://*.boxofficemojo.com/*",
-        "*://*.tvi.ir/*"
+        "*://*.tvi.ir/*",
+        "*://*.koreefa.ir/*"
       ],
       "js": [
         "content-sites.js"
@@ -187,9 +189,6 @@
     "16": "icon16.png",
     "48": "icon48.png",
     "128": "icon128.png"
-  },
-  "chrome_url_overrides": {
-    "newtab": "newtab.html"
   },
   "web_accessible_resources": [
     {
